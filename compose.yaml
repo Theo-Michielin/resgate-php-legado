@@ -1,0 +1,70 @@
+services:
+  antes:
+    build:
+      context: docker
+      args:
+        VERSAO_PHP: "7.4"
+    ports:
+      - "127.0.0.1:8074:80"
+    volumes:
+      - ./antes:/var/www/html
+    environment: &banco-antes
+      BANCO_SERVIDOR: mysql
+      BANCO_NOME: balcao_antes
+      BANCO_USUARIO: antes
+      BANCO_SENHA: ${SENHA_BANCO_ANTES:?defina no arquivo .env}
+    depends_on: &espera-mysql
+      mysql:
+        condition: service_healthy
+
+  # Os mesmos arquivos do antes/, abertos no PHP 8.4 para mostrar o que quebra.
+  antes-php84:
+    profiles: [diagnostico]
+    build:
+      context: docker
+      args:
+        VERSAO_PHP: "8.4"
+    ports:
+      - "127.0.0.1:8085:80"
+    volumes:
+      - ./antes:/var/www/html
+    environment: *banco-antes
+    depends_on: *espera-mysql
+
+  depois:
+    build:
+      context: docker
+      args:
+        VERSAO_PHP: "8.4"
+        PASTA_PUBLICA: /var/www/html/public
+    ports:
+      - "127.0.0.1:8084:80"
+    volumes:
+      - ./depois:/var/www/html
+    environment:
+      BANCO_SERVIDOR: mysql
+      BANCO_NOME: balcao_depois
+      BANCO_USUARIO: depois
+      BANCO_SENHA: ${SENHA_BANCO_DEPOIS:?defina no arquivo .env}
+    depends_on: *espera-mysql
+
+  mysql:
+    image: mysql:8.4
+    # Economiza memória; são métricas que este projeto não usa.
+    command: --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: ${SENHA_BANCO_ROOT:?defina no arquivo .env}
+      SENHA_BANCO_ANTES: ${SENHA_BANCO_ANTES:?defina no arquivo .env}
+      SENHA_BANCO_DEPOIS: ${SENHA_BANCO_DEPOIS:?defina no arquivo .env}
+    volumes:
+      - dados-mysql:/var/lib/mysql
+      - ./docker/mysql/criar-bancos.sh:/docker-entrypoint-initdb.d/criar-bancos.sh:ro
+    healthcheck:
+      # 127.0.0.1 evita um falso "pronto" enquanto os bancos ainda são criados.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  dados-mysql:
