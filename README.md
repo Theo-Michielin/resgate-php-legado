@@ -16,6 +16,10 @@ O repositório terá duas versões do mesmo sistema:
 
 Uso IA como apoio e reviso e testo o resultado.
 
+## Por que fiz este projeto
+
+Terminei o técnico em Informática para Internet no IFRS e este é o primeiro projeto do meu portfólio. Ainda não tenho experiência profissional, então quis praticar uma situação comum no trabalho: pegar um sistema PHP antigo e atualizá-lo com segurança. Em vez de só mostrar o resultado final, quis deixar registrado cada problema, o risco e como foi corrigido.
+
 ## Situação atual
 
 Em planejamento. Ainda não há código para rodar.
