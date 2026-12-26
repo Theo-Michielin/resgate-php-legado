@@ -1,0 +1,20 @@
+# Configuração local e senhas
+.env
+.env.*
+!.env.example
+
+# Dependências do Composer
+vendor/
+
+# Backups do banco podem conter dados de pessoas
+backups/
+
+# Cache das ferramentas de teste e análise
+.phpunit.cache/
+.phpstan.cache/
+
+# Arquivos do sistema e do editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

@@ -1,0 +1,5 @@
+# O Git no Windows troca LF por CRLF, e isso quebra scripts que rodam no Linux do Docker.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
