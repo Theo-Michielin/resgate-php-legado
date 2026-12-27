@@ -1,0 +1,19 @@
+{
+    "name": "balcao-do-conserto/depois",
+    "description": "Sistema de ordens de serviço atualizado para PHP 8.4",
+    "type": "project",
+    "require": {
+        "php": ">=8.4.1"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Testes\\": "../testes/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.5"
+    }
+}
