@@ -22,7 +22,7 @@ Terminei o técnico em Informática para Internet no IFRS e este é o primeiro p
 
 ## Situação atual
 
-O `antes/` já tem login e uma tela inicial com as ordens em aberto. Faltam as telas de clientes, ordens e busca. O `depois/` ainda é só uma página de teste.
+O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O próximo passo é o diagnóstico do que quebra no PHP 8.4. O `depois/` ainda é só uma página de teste.
 
 ## Como rodar
 
