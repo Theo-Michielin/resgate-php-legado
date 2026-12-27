@@ -50,16 +50,16 @@ $lista_status = array('recebido', 'em conserto', 'pronto', 'entregue');
     <h2>Ordem número <?php echo $ordem['id']; ?></h2>
     <table class="lista">
         <?php
-        linha('', 'Cliente', $ordem['cliente']);
-        linha('', 'Telefone', $ordem['telefone']);
-        linha('', 'Aparelho', $ordem['aparelho']);
-        linha('', 'Defeito relatado', nl2br($ordem['defeito']));
-        linha('', 'Observações', nl2br($ordem['observacoes']));
-        linha('', 'Entrada', date('d/m/Y', strtotime($ordem['data_entrada'])));
+        linha('Cliente', $ordem['cliente']);
+        linha('Telefone', $ordem['telefone']);
+        linha('Aparelho', $ordem['aparelho']);
+        linha('Defeito relatado', nl2br($ordem['defeito']));
+        linha('Observações', nl2br($ordem['observacoes']));
+        linha('Entrada', date('d/m/Y', strtotime($ordem['data_entrada'])));
         if ($ordem['data_entrega'] != '') {
-            linha('', 'Entrega', date('d/m/Y', strtotime($ordem['data_entrega'])));
+            linha('Entrega', date('d/m/Y', strtotime($ordem['data_entrega'])));
         }
-        linha('destaque', 'Status', $ordem['status']);
+        linha('Status', $ordem['status'], 'destaque');
         ?>
     </table>
     <p><a href="ordem_form.php?id=<?php echo $ordem['id']; ?>">Editar ordem</a></p>
