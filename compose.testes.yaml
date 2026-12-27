@@ -2,31 +2,50 @@
 # e não abre nenhuma porta. As senhas não protegem nada, por isso ficam aqui.
 name: resgate-testes
 
-x-banco: &banco
+x-banco-antes: &banco-antes
   BANCO_SERVIDOR: mysql
   BANCO_NOME: balcao_antes
   BANCO_USUARIO: antes
   BANCO_SENHA: so-para-testes
 
+x-banco-depois: &banco-depois
+  BANCO_SERVIDOR: mysql
+  BANCO_NOME: balcao_depois
+  BANCO_USUARIO: depois
+  BANCO_SENHA: so-para-testes
+
 services:
-  testes:
-    build:
+  testes-antes:
+    image: resgate-testes-phpunit
+    build: &phpunit
       context: depois
       dockerfile: ../docker/testes.Dockerfile
     environment:
-      <<: *banco
+      <<: *banco-antes
       # Para testar o mesmo sistema no PHP 8.4: -e SISTEMA=http://antes-php84
       SISTEMA: http://antes
     volumes:
       - ./testes:/projeto/testes:ro
-      - ./banco/antes:/projeto/banco/antes:ro
+      - ./banco/antes:/banco:ro
     depends_on:
-      mysql:
+      mysql: &pronto
         condition: service_healthy
-      antes:
+      antes: &iniciado
         condition: service_started
-      antes-php84:
-        condition: service_started
+      antes-php84: *iniciado
+
+  testes-depois:
+    image: resgate-testes-phpunit
+    build: *phpunit
+    environment:
+      <<: *banco-depois
+      SISTEMA: http://depois
+    volumes:
+      - ./testes:/projeto/testes:ro
+      - ./banco/depois:/banco:ro
+    depends_on:
+      mysql: *pronto
+      depois: *iniciado
 
   antes:
     build:
@@ -35,7 +54,7 @@ services:
         VERSAO_PHP: "7.4"
     volumes:
       - ./antes:/var/www/html:ro
-    environment: *banco
+    environment: *banco-antes
 
   antes-php84:
     build:
@@ -44,16 +63,27 @@ services:
         VERSAO_PHP: "8.4"
     volumes:
       - ./antes:/var/www/html:ro
-    environment: *banco
+    environment: *banco-antes
+
+  depois:
+    build:
+      context: docker
+      args:
+        VERSAO_PHP: "8.4"
+        PASTA_PUBLICA: /var/www/html/public
+    volumes:
+      - ./depois:/var/www/html:ro
+    environment: *banco-depois
 
   mysql:
     image: mysql:8.4
     command: --performance-schema=OFF
     environment:
-      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-      MYSQL_DATABASE: balcao_antes
-      MYSQL_USER: antes
-      MYSQL_PASSWORD: so-para-testes
+      MYSQL_ROOT_PASSWORD: so-para-testes
+      SENHA_BANCO_ANTES: so-para-testes
+      SENHA_BANCO_DEPOIS: so-para-testes
+    volumes:
+      - ./docker/mysql/criar-bancos.sh:/docker-entrypoint-initdb.d/criar-bancos.sh:ro
     tmpfs:
       - /var/lib/mysql
     healthcheck:
