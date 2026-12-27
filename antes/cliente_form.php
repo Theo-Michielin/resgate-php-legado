@@ -52,6 +52,7 @@ $campos = array('nome' => 'Nome', 'telefone' => 'Telefone', 'email' => 'E-mail',
 <div id="menu">
     <a href="index.php">Início</a> |
     <a href="clientes.php">Clientes</a> |
+    <a href="ordens.php">Ordens</a> |
     <a href="sair.php">Sair</a>
     <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
 </div>

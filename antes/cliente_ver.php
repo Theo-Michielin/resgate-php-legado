@@ -29,6 +29,7 @@ while ($linha = mysqli_fetch_assoc($resultado)) {
 <div id="menu">
     <a href="index.php">Início</a> |
     <a href="clientes.php">Clientes</a> |
+    <a href="ordens.php">Ordens</a> |
     <a href="sair.php">Sair</a>
     <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
 </div>
@@ -42,7 +43,7 @@ while ($linha = mysqli_fetch_assoc($resultado)) {
         E-mail: <?php echo $cliente['email']; ?><br>
         Endereço: <?php echo $cliente['endereco']; ?>
     </p>
-    <p><a href="cliente_form.php?id=<?php echo $cliente['id']; ?>">Editar cliente</a></p>
+    <p><a href="cliente_form.php?id=<?php echo $cliente['id']; ?>">Editar cliente</a> | <a href="ordem_form.php?cliente_id=<?php echo $cliente['id']; ?>">Nova ordem</a></p>
     <h2>Ordens do cliente (<?php echo count($ordens); ?>)</h2>
     <?php if ($ordens) { ?>
     <table class="lista">
@@ -54,7 +55,7 @@ while ($linha = mysqli_fetch_assoc($resultado)) {
         </tr>
         <?php foreach ($ordens as $ordem) { ?>
         <tr>
-            <td><?php echo $ordem['id']; ?></td>
+            <td><a href="ordem_ver.php?id=<?php echo $ordem['id']; ?>"><?php echo $ordem['id']; ?></a></td>
             <td><?php echo $ordem['aparelho']; ?></td>
             <td><?php echo $ordem['status']; ?></td>
             <td><?php echo date('d/m/Y', strtotime($ordem['data_entrada'])); ?></td>
