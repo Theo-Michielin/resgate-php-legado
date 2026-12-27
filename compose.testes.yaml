@@ -17,6 +17,7 @@ x-banco-depois: &banco-depois
 services:
   testes-antes:
     image: resgate-testes-phpunit
+    command: vendor/bin/phpunit -c ../testes/phpunit.xml --testsuite comuns
     build: &phpunit
       context: depois
       dockerfile: ../docker/testes.Dockerfile

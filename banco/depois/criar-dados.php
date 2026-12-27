@@ -27,11 +27,6 @@ function inserir($conexao, $sql, $linhas)
     }
 }
 
-$senha = bin2hex(random_bytes(5));
-inserir($conexao, 'INSERT INTO funcionarios (nome, usuario, senha) VALUES (?, ?, ?)', [
-    ['Marina Lopes', 'marina', md5($senha)],
-]);
-
 // O DDD 00 não existe, e example.com é reservado para exemplos.
 inserir($conexao, 'INSERT INTO clientes (nome, telefone, email, endereco) VALUES (?, ?, ?, ?)', [
     ['Ana Paula Ferreira', '(00) 90000-0001', 'ana@example.com', 'Rua Inventada, 10'],
@@ -53,7 +48,5 @@ inserir($conexao, 'INSERT INTO ordens (cliente_id, aparelho, defeito, observacoe
     [2, 'Notebook 14 polegadas', 'Teclado com teclas que não funcionam', '', 'recebido', '2026-12-16', null],
 ]);
 
-echo "Dados criados: 1 funcionário, 6 clientes e 8 ordens.\n";
-echo "Usuário: marina\n";
-echo "Senha:   $senha\n";
-echo "Guarde a senha: ela não será mostrada de novo.\n";
+echo "Dados criados: 6 clientes e 8 ordens.\n";
+echo "Agora crie um funcionário: php comandos/criar-funcionario.php\n";

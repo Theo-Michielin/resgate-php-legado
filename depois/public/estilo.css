@@ -9,3 +9,4 @@ h2 { font-size: 16px; margin-top: 0; }
 .lista th { background: #dfe6ed; }
 .erro { color: #c00; font-weight: bold; }
 .destaque td { font-weight: bold; }
+#menu form { display: inline; }

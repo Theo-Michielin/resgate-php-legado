@@ -1,13 +1,8 @@
 <?php
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../src/inicio.php';
 
-session_start();
+Balcao\Sessao::exigirLogin();
 include 'conexao.php';
-
-if (!isset($_SESSION['funcionario_id'])) {
-    header('Location: login.php');
-    exit;
-}
 
 $busca = '';
 if (isset($_GET['busca'])) {

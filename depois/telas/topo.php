@@ -12,7 +12,10 @@
     <a href="index.php">Início</a> |
     <a href="clientes.php">Clientes</a> |
     <a href="ordens.php">Ordens</a> |
-    <a href="sair.php">Sair</a>
+    <form method="post" action="sair.php">
+        <?= Balcao\Csrf::campo() ?>
+        <button>Sair</button>
+    </form>
     <span>Funcionário: <?= e($_SESSION['funcionario_nome']) ?></span>
 </div>
 <?php } ?>

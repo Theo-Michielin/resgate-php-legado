@@ -13,6 +13,7 @@ use PHPUnit\Framework\Assert;
 class Navegador
 {
     private array $cookies = [];
+    private string $ultimoCookieRecebido = '';
     private string $endereco = '';
     private HTMLDocument $pagina;
 
@@ -33,7 +34,13 @@ class Navegador
                 return;
             }
         }
-        Assert::fail("Não há um link \"$texto\" em {$this->endereco}");
+        foreach ($this->pagina->querySelectorAll('form button') as $botao) {
+            if (trim($botao->textContent) === $texto) {
+                $this->enviar($botao->closest('form'), []);
+                return;
+            }
+        }
+        Assert::fail("Não há um link ou botão \"$texto\" em {$this->endereco}");
     }
 
     /**
@@ -42,7 +49,28 @@ class Navegador
      */
     public function enviarFormulario(array $campos): void
     {
-        $formulario = $this->formularioCom(array_keys($campos));
+        $this->enviar($this->formularioCom(array_keys($campos)), $campos);
+    }
+
+    /** Envia dados sem passar pelo formulário, como outro site faria. */
+    public function enviarDireto(string $endereco, array $dados): void
+    {
+        $this->requisitar($endereco, $dados);
+    }
+
+    public function cookie(string $nome): ?string
+    {
+        return $this->cookies[$nome] ?? null;
+    }
+
+    /** Texto completo do último cookie recebido, com as proteções dele. */
+    public function ultimoCookieRecebido(): string
+    {
+        return $this->ultimoCookieRecebido;
+    }
+
+    private function enviar(Element $formulario, array $campos): void
+    {
         $dados = [];
 
         foreach ($formulario->querySelectorAll('input[name], select[name], textarea[name]') as $campo) {
@@ -139,6 +167,7 @@ class Navegador
     {
         if (preg_match('/^Set-Cookie:\s*([^=]+)=([^;\r\n]*)/i', $cabecalho, $cookie)) {
             $this->cookies[$cookie[1]] = urldecode($cookie[2]);
+            $this->ultimoCookieRecebido = trim($cabecalho);
         }
         return strlen($cabecalho);
     }

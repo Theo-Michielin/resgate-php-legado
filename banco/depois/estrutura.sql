@@ -4,9 +4,9 @@ DROP TABLE IF EXISTS funcionarios;
 
 CREATE TABLE funcionarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100),
-    usuario VARCHAR(50),
-    senha VARCHAR(32)
+    nome VARCHAR(100) NOT NULL,
+    usuario VARCHAR(50) NOT NULL UNIQUE,
+    senha VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE clientes (

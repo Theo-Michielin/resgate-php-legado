@@ -10,5 +10,8 @@
         <testsuite name="comuns">
             <directory>comuns</directory>
         </testsuite>
+        <testsuite name="depois">
+            <directory>depois</directory>
+        </testsuite>
     </testsuites>
 </phpunit>
