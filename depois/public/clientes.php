@@ -1,4 +1,6 @@
 <?php
+require __DIR__ . '/../vendor/autoload.php';
+
 session_start();
 include 'conexao.php';
 
@@ -14,24 +16,10 @@ if (isset($_GET['busca'])) {
 
 $sql = "SELECT * FROM clientes WHERE nome LIKE '%$busca%' OR telefone LIKE '%$busca%' ORDER BY nome";
 $resultado = mysqli_query($conexao, $sql);
+
+$titulo = 'Clientes';
+require __DIR__ . '/../telas/topo.php';
 ?>
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <title>Clientes - Balcão do Conserto</title>
-    <link rel="stylesheet" href="estilo.css">
-</head>
-<body>
-<div id="topo">Balcão do Conserto</div>
-<div id="menu">
-    <a href="index.php">Início</a> |
-    <a href="clientes.php">Clientes</a> |
-    <a href="ordens.php">Ordens</a> |
-    <a href="sair.php">Sair</a>
-    <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
-</div>
-<div id="conteudo">
     <h2>Clientes</h2>
     <form method="get" action="clientes.php">
         Nome ou telefone: <input type="text" name="busca" value="<?php echo $busca; ?>">
@@ -60,6 +48,4 @@ $resultado = mysqli_query($conexao, $sql);
         <?php } ?>
     </table>
     <?php } ?>
-</div>
-</body>
-</html>
+<?php require __DIR__ . '/../telas/fim.php'; ?>

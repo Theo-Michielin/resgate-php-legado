@@ -1,4 +1,6 @@
 <?php
+require __DIR__ . '/../vendor/autoload.php';
+
 session_start();
 include 'conexao.php';
 
@@ -25,24 +27,10 @@ $resultado = mysqli_query($conexao, "SELECT ordens.*, clientes.nome AS cliente, 
 $ordem = mysqli_fetch_assoc($resultado);
 
 $lista_status = array('recebido', 'em conserto', 'pronto', 'entregue');
+
+$titulo = 'Ordem';
+require __DIR__ . '/../telas/topo.php';
 ?>
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <title>Ordem - Balcão do Conserto</title>
-    <link rel="stylesheet" href="estilo.css">
-</head>
-<body>
-<div id="topo">Balcão do Conserto</div>
-<div id="menu">
-    <a href="index.php">Início</a> |
-    <a href="clientes.php">Clientes</a> |
-    <a href="ordens.php">Ordens</a> |
-    <a href="sair.php">Sair</a>
-    <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
-</div>
-<div id="conteudo">
     <?php include 'funcoes.php'; ?>
     <?php if (!$ordem) { ?>
         <p>Ordem não encontrada.</p>
@@ -73,6 +61,4 @@ $lista_status = array('recebido', 'em conserto', 'pronto', 'entregue');
         <input type="submit" value="Mudar">
     </form>
     <?php } ?>
-</div>
-</body>
-</html>
+<?php require __DIR__ . '/../telas/fim.php'; ?>

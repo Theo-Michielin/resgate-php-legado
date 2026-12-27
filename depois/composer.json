@@ -5,6 +5,14 @@
     "require": {
         "php": ">=8.4.1"
     },
+    "autoload": {
+        "psr-4": {
+            "Balcao\\": "src/"
+        },
+        "files": [
+            "src/funcoes.php"
+        ]
+    },
     "autoload-dev": {
         "psr-4": {
             "Testes\\": "../testes/"

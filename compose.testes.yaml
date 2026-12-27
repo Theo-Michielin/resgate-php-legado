@@ -27,6 +27,7 @@ services:
     volumes:
       - ./testes:/projeto/testes:ro
       - ./banco/antes:/banco:ro
+      - ./depois/src:/projeto/depois/src:ro
     depends_on:
       mysql: &pronto
         condition: service_healthy
@@ -43,6 +44,8 @@ services:
     volumes:
       - ./testes:/projeto/testes:ro
       - ./banco/depois:/banco:ro
+      - ./depois/comandos:/projeto/depois/comandos:ro
+      - ./depois/src:/projeto/depois/src:ro
     depends_on:
       mysql: *pronto
       depois: *iniciado
@@ -67,12 +70,13 @@ services:
 
   depois:
     build:
-      context: docker
-      args:
-        VERSAO_PHP: "8.4"
-        PASTA_PUBLICA: /var/www/html/public
+      context: depois
+      dockerfile: ../docker/depois.Dockerfile
     volumes:
-      - ./depois:/var/www/html:ro
+      - ./depois/comandos:/var/www/html/comandos:ro
+      - ./depois/public:/var/www/html/public:ro
+      - ./depois/src:/var/www/html/src:ro
+      - ./depois/telas:/var/www/html/telas:ro
     environment: *banco-depois
 
   mysql:

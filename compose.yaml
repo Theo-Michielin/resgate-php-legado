@@ -45,14 +45,15 @@ services:
 
   depois:
     build:
-      context: docker
-      args:
-        VERSAO_PHP: "8.4"
-        PASTA_PUBLICA: /var/www/html/public
+      context: depois
+      dockerfile: ../docker/depois.Dockerfile
     ports:
       - "127.0.0.1:8084:80"
     volumes:
-      - ./depois:/var/www/html
+      - ./depois/comandos:/var/www/html/comandos
+      - ./depois/public:/var/www/html/public
+      - ./depois/src:/var/www/html/src
+      - ./depois/telas:/var/www/html/telas
       - ./banco/depois:/banco:ro
     environment:
       BANCO_SERVIDOR: mysql

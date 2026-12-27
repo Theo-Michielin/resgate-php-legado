@@ -1,4 +1,6 @@
 <?php
+require __DIR__ . '/../vendor/autoload.php';
+
 session_start();
 include 'conexao.php';
 
@@ -21,24 +23,10 @@ if (!ctype_digit($busca)) {
 }
 
 $resultado = mysqli_query($conexao, $sql . " ORDER BY ordens.id DESC");
+
+$titulo = 'Ordens';
+require __DIR__ . '/../telas/topo.php';
 ?>
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <title>Ordens - Balcão do Conserto</title>
-    <link rel="stylesheet" href="estilo.css">
-</head>
-<body>
-<div id="topo">Balcão do Conserto</div>
-<div id="menu">
-    <a href="index.php">Início</a> |
-    <a href="clientes.php">Clientes</a> |
-    <a href="ordens.php">Ordens</a> |
-    <a href="sair.php">Sair</a>
-    <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
-</div>
-<div id="conteudo">
     <h2>Ordens de serviço</h2>
     <form method="get" action="ordens.php">
         Cliente, aparelho ou número: <input type="text" name="busca" value="<?php echo $busca; ?>">
@@ -68,6 +56,4 @@ $resultado = mysqli_query($conexao, $sql . " ORDER BY ordens.id DESC");
         <?php } ?>
     </table>
     <?php } ?>
-</div>
-</body>
-</html>
+<?php require __DIR__ . '/../telas/fim.php'; ?>

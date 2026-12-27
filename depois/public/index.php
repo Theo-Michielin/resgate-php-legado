@@ -1,4 +1,6 @@
 <?php
+require __DIR__ . '/../vendor/autoload.php';
+
 session_start();
 include 'conexao.php';
 
@@ -9,24 +11,10 @@ if (!isset($_SESSION['funcionario_id'])) {
 
 $sql = "SELECT ordens.*, clientes.nome AS cliente FROM ordens, clientes WHERE ordens.cliente_id = clientes.id AND status <> 'entregue' ORDER BY data_entrada";
 $resultado = mysqli_query($conexao, $sql);
+
+$titulo = 'Início';
+require __DIR__ . '/../telas/topo.php';
 ?>
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <title>Início - Balcão do Conserto</title>
-    <link rel="stylesheet" href="estilo.css">
-</head>
-<body>
-<div id="topo">Balcão do Conserto</div>
-<div id="menu">
-    <a href="index.php">Início</a> |
-    <a href="clientes.php">Clientes</a> |
-    <a href="ordens.php">Ordens</a> |
-    <a href="sair.php">Sair</a>
-    <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
-</div>
-<div id="conteudo">
     <h2>Ordens em aberto</h2>
     <table class="lista">
         <tr>
@@ -46,6 +34,4 @@ $resultado = mysqli_query($conexao, $sql);
         </tr>
         <?php } ?>
     </table>
-</div>
-</body>
-</html>
+<?php require __DIR__ . '/../telas/fim.php'; ?>
