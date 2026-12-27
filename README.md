@@ -22,4 +22,40 @@ Terminei o técnico em Informática para Internet no IFRS e este é o primeiro p
 
 ## Situação atual
 
-Em planejamento. Ainda não há código para rodar.
+O ambiente está pronto, com uma página de teste em cada versão. O sistema ainda não foi construído.
+
+## Como rodar
+
+É preciso ter o [Docker Desktop](https://www.docker.com/products/docker-desktop/) aberto. No PowerShell, dentro da pasta do projeto:
+
+1. Crie o arquivo de configuração e preencha as três senhas, usando só letras e números:
+
+   ```powershell
+   Copy-Item .env.example .env
+   notepad .env
+   ```
+
+2. Ligue os contêineres. A primeira vez demora mais, porque baixa as imagens:
+
+   ```powershell
+   docker compose up -d --build
+   ```
+
+3. Abra no navegador:
+
+   - `http://localhost:8074`: `antes/` no PHP 7.4
+   - `http://localhost:8084`: `depois/` no PHP 8.4
+
+Para abrir também o `antes/` no PHP 8.4, em `http://localhost:8085`:
+
+```powershell
+docker compose --profile diagnostico up -d
+```
+
+Para desligar tudo, sem apagar os dados:
+
+```powershell
+docker compose --profile diagnostico down
+```
+
+As páginas só abrem no próprio computador, e o MySQL não fica acessível fora do Docker.
