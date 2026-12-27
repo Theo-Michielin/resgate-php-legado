@@ -12,7 +12,7 @@ abstract class TesteDoSistema extends TestCase
     /** Cada teste começa com os mesmos dados, para um não depender do outro. */
     protected function setUp(): void
     {
-        exec('php /projeto/banco/antes/criar-dados.php --recriar 2>&1', $saida, $codigo);
+        exec('php /banco/criar-dados.php --recriar 2>&1', $saida, $codigo);
         $saida = implode("\n", $saida);
         self::assertSame(0, $codigo, "Não consegui recriar os dados: $saida");
         self::assertSame(1, preg_match('/^Senha:\s*(\S+)$/m', $saida, $senha));

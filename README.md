@@ -22,7 +22,7 @@ Terminei o técnico em Informática para Internet no IFRS e este é o primeiro p
 
 ## Situação atual
 
-O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. Os testes já descrevem o que funciona hoje, e o próximo passo é começar a atualização. O `depois/` ainda é só uma página de teste.
+O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O `depois/` já faz o mesmo no PHP 8.4, mas **ainda tem as falhas de segurança do legado**. O próximo passo é trocar o login por um seguro.
 
 ## Como rodar
 
@@ -41,13 +41,14 @@ O `antes/` está completo: login, clientes, ordens de serviço e busca, funciona
    docker compose up -d --build
    ```
 
-3. Crie os dados inventados do `antes/`. O comando sorteia a senha da funcionária `marina` e a mostra no terminal:
+3. Crie os dados inventados de cada versão. Cada comando sorteia uma senha para a funcionária `marina` e a mostra no terminal:
 
    ```powershell
    docker compose exec antes php /banco/criar-dados.php
+   docker compose exec depois php /banco/criar-dados.php
    ```
 
-   Se perder a senha, rode o mesmo comando com `--recriar` no final. Ele apaga tudo e cria os dados de novo.
+   Se perder uma senha, rode o mesmo comando com `--recriar` no final. Ele apaga tudo e cria os dados de novo.
 
 4. Abra no navegador:
 
@@ -79,13 +80,14 @@ As páginas só abrem no próprio computador, e o MySQL não fica acessível for
 Os testes usam o sistema como uma pessoa: entram, cadastram, buscam e mudam o status. Eles têm um banco próprio e não mexem nos seus dados.
 
 ```powershell
-docker compose -f compose.testes.yaml run --rm testes
+docker compose -f compose.testes.yaml run --rm testes-antes
+docker compose -f compose.testes.yaml run --rm testes-depois
 ```
 
-Os 32 testes devem passar no `antes/` com PHP 7.4. Para rodar os mesmos testes no PHP 8.4:
+Os 32 testes devem passar no `antes/`, com PHP 7.4, e no `depois/`, com PHP 8.4. Para ver o que acontece com o `antes/` no PHP 8.4:
 
 ```powershell
-docker compose -f compose.testes.yaml run --rm -e SISTEMA=http://antes-php84 testes
+docker compose -f compose.testes.yaml run --rm -e SISTEMA=http://antes-php84 testes-antes
 ```
 
 Nesse caso, 8 testes **devem falhar**. Eles mostram o que a troca de versão quebraria, como explica o [diagnóstico](docs/DIAGNOSTICO.md).
