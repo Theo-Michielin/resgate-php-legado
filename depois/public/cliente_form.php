@@ -63,7 +63,7 @@ $campos = array('nome' => 'Nome', 'telefone' => 'Telefone', 'email' => 'E-mail',
     <?php } ?>
     <form method="post" action="cliente_form.php<?php if ($id != '') echo '?id=' . $id; ?>">
         <table>
-            <?php while (list($campo, $rotulo) = each($campos)) { ?>
+            <?php foreach ($campos as $campo => $rotulo) { ?>
             <tr>
                 <td><?php echo $rotulo; ?>:</td>
                 <td><input type="text" name="<?php echo $campo; ?>" size="40" value="<?php echo $cliente[$campo]; ?>"></td>
