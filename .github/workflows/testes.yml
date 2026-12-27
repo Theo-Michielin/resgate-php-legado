@@ -9,11 +9,15 @@ permissions:
   contents: read
 
 jobs:
-  legado:
-    name: antes/ no PHP 7.4
+  testes:
+    name: ${{ matrix.versao }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        versao: [antes, depois]
     steps:
       - uses: actions/checkout@v7
       - run: docker compose -f compose.testes.yaml build
-      - run: docker compose -f compose.testes.yaml run --rm testes
+      - run: docker compose -f compose.testes.yaml run --rm testes-${{ matrix.versao }}
