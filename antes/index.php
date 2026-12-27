@@ -1,18 +1,49 @@
 <?php
-$conexao = mysqli_connect(getenv('BANCO_SERVIDOR'), getenv('BANCO_USUARIO'), getenv('BANCO_SENHA'), getenv('BANCO_NOME'));
-$resultado = mysqli_query($conexao, 'SELECT DATABASE() AS banco, VERSION() AS versao');
-$linha = mysqli_fetch_assoc($resultado);
+session_start();
+include 'conexao.php';
+
+if (!isset($_SESSION['funcionario_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$sql = "SELECT ordens.*, clientes.nome AS cliente FROM ordens, clientes WHERE ordens.cliente_id = clientes.id AND status <> 'entregue' ORDER BY data_entrada";
+$resultado = mysqli_query($conexao, $sql);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <title>Teste do ambiente: antes</title>
+    <title>Início - Balcão do Conserto</title>
+    <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-    <h1>Balcão do Conserto: antes</h1>
-    <p>PHP: <?php echo PHP_VERSION; ?></p>
-    <p>MySQL: <?php echo $linha['versao']; ?></p>
-    <p>Banco: <?php echo $linha['banco']; ?></p>
+<div id="topo">Balcão do Conserto</div>
+<div id="menu">
+    <a href="index.php">Início</a> |
+    <a href="sair.php">Sair</a>
+    <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
+</div>
+<div id="conteudo">
+    <h2>Ordens em aberto</h2>
+    <table class="lista">
+        <tr>
+            <th>Número</th>
+            <th>Cliente</th>
+            <th>Aparelho</th>
+            <th>Status</th>
+            <th>Entrada</th>
+        </tr>
+        <?php while ($ordem = mysqli_fetch_assoc($resultado)) { ?>
+        <tr>
+            <td><?php echo $ordem['id']; ?></td>
+            <td><?php echo $ordem['cliente']; ?></td>
+            <td><?php echo $ordem['aparelho']; ?></td>
+            <td><?php echo $ordem['status']; ?></td>
+            <td><?php echo date('d/m/Y', strtotime($ordem['data_entrada'])); ?></td>
+        </tr>
+        <?php } ?>
+    </table>
+</div>
 </body>
 </html>
