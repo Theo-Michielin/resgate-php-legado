@@ -1,11 +1,8 @@
 <?php
-session_start();
-include 'conexao.php';
+require __DIR__ . '/../src/inicio.php';
 
-if (!isset($_SESSION['funcionario_id'])) {
-    header('Location: login.php');
-    exit;
-}
+Balcao\Sessao::exigirLogin();
+include 'conexao.php';
 
 $id = '';
 if (isset($_GET['id'])) {
@@ -43,24 +40,10 @@ if (isset($_POST['aparelho'])) {
 }
 
 $clientes = mysqli_query($conexao, "SELECT id, nome FROM clientes ORDER BY nome");
+
+$titulo = 'Ordem';
+require __DIR__ . '/../telas/topo.php';
 ?>
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <title>Ordem - Balcão do Conserto</title>
-    <link rel="stylesheet" href="estilo.css">
-</head>
-<body>
-<div id="topo">Balcão do Conserto</div>
-<div id="menu">
-    <a href="index.php">Início</a> |
-    <a href="clientes.php">Clientes</a> |
-    <a href="ordens.php">Ordens</a> |
-    <a href="sair.php">Sair</a>
-    <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
-</div>
-<div id="conteudo">
     <h2><?php echo $id == '' ? 'Nova ordem' : 'Editar ordem ' . $id; ?></h2>
     <?php if ($erro != '') { ?>
         <p class="erro"><?php echo $erro; ?></p>
@@ -100,6 +83,4 @@ $clientes = mysqli_query($conexao, "SELECT id, nome FROM clientes ORDER BY nome"
             </tr>
         </table>
     </form>
-</div>
-</body>
-</html>
+<?php require __DIR__ . '/../telas/fim.php'; ?>
