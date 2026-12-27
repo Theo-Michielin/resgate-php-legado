@@ -1,6 +1,6 @@
 FROM php:8.4-apache
 
-RUN docker-php-ext-install mysqli pdo_mysql \
+RUN docker-php-ext-install pdo_mysql \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && sed -i 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf
 

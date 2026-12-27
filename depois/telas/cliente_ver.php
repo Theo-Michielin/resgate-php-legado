@@ -24,7 +24,7 @@
             <td><a href="ordem_ver.php?id=<?= e($ordem['id']) ?>"><?= e($ordem['id']) ?></a></td>
             <td><?= e($ordem['aparelho']) ?></td>
             <td><?= e($ordem['status']) ?></td>
-            <td><?= date('d/m/Y', strtotime($ordem['data_entrada'])) ?></td>
+            <td><?= data($ordem['data_entrada']) ?></td>
         </tr>
         <?php } ?>
     </table>

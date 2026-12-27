@@ -5,9 +5,3 @@ parameters:
         - comandos
         - public
         - src
-    # Telas ainda no formato antigo. Saem desta lista quando forem refeitas.
-    excludePaths:
-        - public/conexao.php
-        - public/ordem_form.php
-        - public/ordem_ver.php
-        - public/ordens.php

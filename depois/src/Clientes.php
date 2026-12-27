@@ -14,8 +14,7 @@ class Clientes
 
     public function buscar(string $texto): array
     {
-        // % e _ são curingas do LIKE; aqui devem valer como texto comum.
-        $trecho = '%' . addcslashes($texto, '%_\\') . '%';
+        $trecho = trechoParaLike($texto);
         $consulta = $this->banco->prepare(
             'SELECT id, nome, telefone FROM clientes WHERE nome LIKE ? OR telefone LIKE ? ORDER BY nome'
         );
@@ -30,16 +29,6 @@ class Clientes
         $consulta->execute([$id]);
 
         return $consulta->fetch() ?: null;
-    }
-
-    public function ordens(int $id): array
-    {
-        $consulta = $this->banco->prepare(
-            'SELECT id, aparelho, status, data_entrada FROM ordens WHERE cliente_id = ? ORDER BY data_entrada DESC'
-        );
-        $consulta->execute([$id]);
-
-        return $consulta->fetchAll();
     }
 
     /** Devolve uma mensagem para cada campo com problema. */
