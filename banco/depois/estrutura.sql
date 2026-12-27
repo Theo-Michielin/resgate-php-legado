@@ -11,7 +11,7 @@ CREATE TABLE funcionarios (
 
 CREATE TABLE clientes (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100),
+    nome VARCHAR(100) NOT NULL,
     telefone VARCHAR(20),
     email VARCHAR(100),
     endereco VARCHAR(200)

@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::conferir();
 
     $funcionarios = new Funcionarios(Conexao::abrir());
-    $funcionario = $funcionarios->autenticar(texto('usuario'), texto('senha'));
+    $funcionario = $funcionarios->autenticar(texto($_POST['usuario'] ?? ''), texto($_POST['senha'] ?? ''));
 
     if ($funcionario) {
         Sessao::entrar($funcionario);

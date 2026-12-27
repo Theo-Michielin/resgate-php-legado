@@ -133,6 +133,11 @@ class Navegador
         return $this->valorAtual($this->formularioCom([$nome])->querySelector("[name=\"$nome\"]"));
     }
 
+    public function contar(string $seletor): int
+    {
+        return $this->pagina->querySelectorAll($seletor)->length;
+    }
+
     private function requisitar(string $endereco, ?array $dados = null): void
     {
         for ($redirecionamentos = 0; $redirecionamentos < 5; $redirecionamentos++) {
