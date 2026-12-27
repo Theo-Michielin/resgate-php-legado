@@ -22,7 +22,7 @@ Terminei o técnico em Informática para Internet no IFRS e este é o primeiro p
 
 ## Situação atual
 
-O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O próximo passo são os testes. O `depois/` ainda é só uma página de teste.
+O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. Os testes já descrevem o que funciona hoje, e o próximo passo é começar a atualização. O `depois/` ainda é só uma página de teste.
 
 ## Como rodar
 
@@ -73,3 +73,27 @@ docker compose --profile relatorio down
 ```
 
 As páginas só abrem no próprio computador, e o MySQL não fica acessível fora do Docker.
+
+## Como testar
+
+Os testes usam o sistema como uma pessoa: entram, cadastram, buscam e mudam o status. Eles têm um banco próprio e não mexem nos seus dados.
+
+```powershell
+docker compose -f compose.testes.yaml run --rm testes
+```
+
+Os 32 testes devem passar no `antes/` com PHP 7.4. Para rodar os mesmos testes no PHP 8.4:
+
+```powershell
+docker compose -f compose.testes.yaml run --rm -e SISTEMA=http://antes-php84 testes
+```
+
+Nesse caso, 8 testes **devem falhar**. Eles mostram o que a troca de versão quebraria, como explica o [diagnóstico](docs/DIAGNOSTICO.md).
+
+Para desligar o ambiente de testes:
+
+```powershell
+docker compose -f compose.testes.yaml down
+```
+
+O GitHub também roda os testes a cada pull request.
