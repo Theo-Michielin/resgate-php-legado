@@ -53,6 +53,7 @@ services:
       - "127.0.0.1:8084:80"
     volumes:
       - ./depois:/var/www/html
+      - ./banco/depois:/banco:ro
     environment:
       BANCO_SERVIDOR: mysql
       BANCO_NOME: balcao_depois
