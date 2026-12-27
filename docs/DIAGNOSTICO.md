@@ -11,18 +11,18 @@ O sistema funciona no PHP 7.4, que não recebe mais correções de segurança. V
 | # | Problema | Quando acontece | Gravidade | Correção |
 | --- | --- | --- | --- | --- |
 | 1 | [É possível entrar sem a senha](#1-é-possível-entrar-sem-a-senha) | Hoje | Crítica | Pendente |
-| 2 | [A lista de ordens aparece vazia](#2-a-lista-de-ordens-aparece-vazia) | No PHP 8.4 | Crítica | Pendente |
-| 3 | [O formulário de cliente não abre](#3-o-formulário-de-cliente-não-abre) | No PHP 8.4 | Alta | Pendente |
-| 4 | [A página de cliente sem ordens para](#4-a-página-de-cliente-sem-ordens-para) | No PHP 8.4 | Alta | Pendente |
+| 2 | [A lista de ordens aparece vazia](#2-a-lista-de-ordens-aparece-vazia) | No PHP 8.4 | Crítica | [Corrigido na nº 8](https://github.com/Theo-Michielin/resgate-php-legado/pull/8) |
+| 3 | [O formulário de cliente não abre](#3-o-formulário-de-cliente-não-abre) | No PHP 8.4 | Alta | [Corrigido na nº 8](https://github.com/Theo-Michielin/resgate-php-legado/pull/8) |
+| 4 | [A página de cliente sem ordens para](#4-a-página-de-cliente-sem-ordens-para) | No PHP 8.4 | Alta | [Corrigido na nº 8](https://github.com/Theo-Michielin/resgate-php-legado/pull/8) |
 | 5 | [Nomes com apóstrofo não são salvos](#5-nomes-com-apóstrofo-não-são-salvos) | Hoje e no PHP 8.4 | Alta | Pendente |
 | 6 | [Textos digitados podem virar código](#6-textos-digitados-podem-virar-código) | Hoje | Alta | Pendente |
 | 7 | [Senhas guardadas de forma fraca](#7-senhas-guardadas-de-forma-fraca) | Hoje | Alta | Pendente |
 | 8 | [Outro site pode enviar formulários](#8-outro-site-pode-enviar-formulários) | Hoje | Média | Pendente |
 | 9 | [A sessão não é renovada no login](#9-a-sessão-não-é-renovada-no-login) | Hoje | Média | Pendente |
 | 10 | [O status pode pular etapas](#10-o-status-pode-pular-etapas) | Hoje | Média | Pendente |
-| 11 | [Aviso na página da ordem](#11-aviso-na-página-da-ordem) | No PHP 8.4 | Baixa | Pendente |
+| 11 | [Aviso na página da ordem](#11-aviso-na-página-da-ordem) | No PHP 8.4 | Baixa | [Corrigido na nº 8](https://github.com/Theo-Michielin/resgate-php-legado/pull/8) |
 
-Cada item pendente receberá o link da pull request que o corrige.
+As correções ficam no `depois/`; o `antes/` continua com os problemas, para comparação. Cada item pendente receberá o link da pull request que o corrige.
 
 ## Como reproduzir
 
