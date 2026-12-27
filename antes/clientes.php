@@ -27,6 +27,7 @@ $resultado = mysqli_query($conexao, $sql);
 <div id="menu">
     <a href="index.php">Início</a> |
     <a href="clientes.php">Clientes</a> |
+    <a href="ordens.php">Ordens</a> |
     <a href="sair.php">Sair</a>
     <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
 </div>

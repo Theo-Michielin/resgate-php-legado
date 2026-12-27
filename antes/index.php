@@ -22,6 +22,7 @@ $resultado = mysqli_query($conexao, $sql);
 <div id="menu">
     <a href="index.php">Início</a> |
     <a href="clientes.php">Clientes</a> |
+    <a href="ordens.php">Ordens</a> |
     <a href="sair.php">Sair</a>
     <span>Funcionário: <?php echo $_SESSION['funcionario_nome']; ?></span>
 </div>
@@ -37,7 +38,7 @@ $resultado = mysqli_query($conexao, $sql);
         </tr>
         <?php while ($ordem = mysqli_fetch_assoc($resultado)) { ?>
         <tr>
-            <td><?php echo $ordem['id']; ?></td>
+            <td><a href="ordem_ver.php?id=<?php echo $ordem['id']; ?>"><?php echo $ordem['id']; ?></a></td>
             <td><?php echo $ordem['cliente']; ?></td>
             <td><?php echo $ordem['aparelho']; ?></td>
             <td><?php echo $ordem['status']; ?></td>
