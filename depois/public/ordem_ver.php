@@ -1,59 +1,44 @@
 <?php
+
+use Balcao\Conexao;
+use Balcao\Csrf;
+use Balcao\MudancaNaoPermitida;
+use Balcao\Ordens;
+use Balcao\Sessao;
+use Balcao\Status;
+
 require __DIR__ . '/../src/inicio.php';
 
-Balcao\Sessao::exigirLogin();
-include 'conexao.php';
+Sessao::exigirLogin();
 
-$id = $_GET['id'];
+$ordens = new Ordens(Conexao::abrir());
+$id = numero($_GET['id'] ?? '');
+$ordem = $ordens->encontrar($id) ?? naoEncontrado('Ordem não encontrada');
+$erro = '';
 
-if (isset($_POST['status'])) {
-    $status = $_POST['status'];
-    if ($status == 'entregue') {
-        $hoje = date('Y-m-d');
-        mysqli_query($conexao, "UPDATE ordens SET status = '$status', data_entrega = '$hoje' WHERE id = $id");
-    } else {
-        mysqli_query($conexao, "UPDATE ordens SET status = '$status', data_entrega = NULL WHERE id = $id");
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    Csrf::conferir();
+
+    $novo = Status::tryFrom(texto($_POST['status'] ?? ''));
+    try {
+        if (!$novo) {
+            throw new MudancaNaoPermitida('Esse status não existe.');
+        }
+        $ordens->alterarStatus($id, $novo, $_SESSION['funcionario_id']);
+        header("Location: ordem_ver.php?id=$id");
+        exit;
+    } catch (MudancaNaoPermitida $problema) {
+        $erro = $problema->getMessage() . ' Nada foi alterado.';
+        $ordem = $ordens->encontrar($id);
     }
-    header('Location: ordem_ver.php?id=' . $id);
-    exit;
 }
 
-$resultado = mysqli_query($conexao, "SELECT ordens.*, clientes.nome AS cliente, clientes.telefone FROM ordens, clientes WHERE ordens.cliente_id = clientes.id AND ordens.id = $id");
-$ordem = mysqli_fetch_assoc($resultado);
+$status = Status::from($ordem['status']);
 
-$lista_status = array('recebido', 'em conserto', 'pronto', 'entregue');
-
-$titulo = 'Ordem';
-require __DIR__ . '/../telas/topo.php';
-?>
-    <?php include 'funcoes.php'; ?>
-    <?php if (!$ordem) { ?>
-        <p>Ordem não encontrada.</p>
-    <?php } else { ?>
-    <h2>Ordem número <?php echo $ordem['id']; ?></h2>
-    <table class="lista">
-        <?php
-        linha('Cliente', $ordem['cliente']);
-        linha('Telefone', $ordem['telefone']);
-        linha('Aparelho', $ordem['aparelho']);
-        linha('Defeito relatado', nl2br($ordem['defeito']));
-        linha('Observações', nl2br($ordem['observacoes']));
-        linha('Entrada', date('d/m/Y', strtotime($ordem['data_entrada'])));
-        if ($ordem['data_entrega'] != '') {
-            linha('Entrega', date('d/m/Y', strtotime($ordem['data_entrega'])));
-        }
-        linha('Status', $ordem['status'], 'destaque');
-        ?>
-    </table>
-    <p><a href="ordem_form.php?id=<?php echo $ordem['id']; ?>">Editar ordem</a></p>
-    <form method="post" action="ordem_ver.php?id=<?php echo $ordem['id']; ?>">
-        Mudar status para:
-        <select name="status">
-            <?php foreach ($lista_status as $status) { ?>
-            <option <?php if ($status == $ordem['status']) echo 'selected'; ?>><?php echo $status; ?></option>
-            <?php } ?>
-        </select>
-        <input type="submit" value="Mudar">
-    </form>
-    <?php } ?>
-<?php require __DIR__ . '/../telas/fim.php'; ?>
+tela('ordem_ver', "Ordem $id", [
+    'ordem' => $ordem,
+    'historico' => $ordens->historico($id),
+    'proximo' => $status->proximo(),
+    'anterior' => $status->anterior(),
+    'erro' => $erro,
+]);

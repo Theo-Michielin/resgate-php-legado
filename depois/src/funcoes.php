@@ -17,6 +17,17 @@ function numero(mixed $valor): int
     return is_string($valor) && ctype_digit($valor) ? (int) $valor : 0;
 }
 
+/** Trecho para o LIKE. Os curingas % e _ passam a valer como texto comum. */
+function trechoParaLike(string $texto): string
+{
+    return '%' . addcslashes($texto, '%_\\') . '%';
+}
+
+function data(string $valor, string $formato = 'd/m/Y'): string
+{
+    return (new DateTimeImmutable($valor))->format($formato);
+}
+
 function naoEncontrado(string $mensagem): never
 {
     http_response_code(404);

@@ -93,7 +93,7 @@ services:
 
   mysql:
     image: mysql:8.4
-    command: --performance-schema=OFF
+    command: --performance-schema=OFF --skip-log-bin --innodb-flush-log-at-trx-commit=0
     environment:
       MYSQL_ROOT_PASSWORD: so-para-testes
       SENHA_BANCO_ANTES: so-para-testes
