@@ -22,7 +22,7 @@ Terminei o técnico em Informática para Internet no IFRS e este é o primeiro p
 
 ## Situação atual
 
-O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O próximo passo é o diagnóstico do que quebra no PHP 8.4. O `depois/` ainda é só uma página de teste.
+O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O próximo passo são os testes. O `depois/` ainda é só uma página de teste.
 
 ## Como rodar
 
@@ -60,10 +60,16 @@ Para abrir também o `antes/` no PHP 8.4, em `http://localhost:8085`:
 docker compose --profile diagnostico up -d
 ```
 
+Para comparar as duas versões e ver os erros reais no terminal:
+
+```powershell
+docker compose run --rm relatorio
+```
+
 Para desligar tudo, sem apagar os dados:
 
 ```powershell
-docker compose --profile diagnostico down
+docker compose --profile relatorio down
 ```
 
 As páginas só abrem no próprio computador, e o MySQL não fica acessível fora do Docker.

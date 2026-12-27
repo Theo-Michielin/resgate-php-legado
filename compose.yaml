@@ -20,7 +20,7 @@ services:
 
   # Os mesmos arquivos do antes/, abertos no PHP 8.4 para mostrar o que quebra.
   antes-php84:
-    profiles: [diagnostico]
+    profiles: [diagnostico, relatorio]
     build:
       context: docker
       args:
@@ -31,6 +31,17 @@ services:
       - ./antes:/var/www/html
     environment: *banco-antes
     depends_on: *espera-mysql
+
+  relatorio:
+    profiles: [relatorio]
+    build:
+      context: docker
+      args:
+        VERSAO_PHP: "8.4"
+    command: php /scripts/diagnostico.php
+    volumes:
+      - ./scripts:/scripts:ro
+    depends_on: [antes, antes-php84]
 
   depois:
     build:
