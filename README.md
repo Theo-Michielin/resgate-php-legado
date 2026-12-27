@@ -22,7 +22,7 @@ Terminei o técnico em Informática para Internet no IFRS e este é o primeiro p
 
 ## Situação atual
 
-O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O `depois/` já faz o mesmo no PHP 8.4, mas **ainda tem as falhas de segurança do legado**. O próximo passo é trocar o login por um seguro.
+O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O `depois/` já faz o mesmo no PHP 8.4, com um login novo e seguro. As telas de clientes e ordens **ainda têm as falhas do legado** e são o próximo passo.
 
 ## Como rodar
 
@@ -41,14 +41,20 @@ O `antes/` está completo: login, clientes, ordens de serviço e busca, funciona
    docker compose up -d --build
    ```
 
-3. Crie os dados inventados de cada versão. Cada comando sorteia uma senha para a funcionária `marina` e a mostra no terminal:
+3. Crie os dados inventados do `antes/`. O comando sorteia a senha da funcionária `marina` e a mostra no terminal:
 
    ```powershell
    docker compose exec antes php /banco/criar-dados.php
-   docker compose exec depois php /banco/criar-dados.php
    ```
 
-   Se perder uma senha, rode o mesmo comando com `--recriar` no final. Ele apaga tudo e cria os dados de novo.
+   Se perder a senha, rode o mesmo comando com `--recriar` no final. Ele apaga tudo e cria os dados de novo.
+
+   No `depois/`, crie os dados e o seu próprio funcionário. O segundo comando pede o nome, o usuário e a senha:
+
+   ```powershell
+   docker compose exec depois php /banco/criar-dados.php
+   docker compose exec depois php comandos/criar-funcionario.php
+   ```
 
 4. Abra no navegador:
 
@@ -84,7 +90,7 @@ docker compose -f compose.testes.yaml run --rm testes-antes
 docker compose -f compose.testes.yaml run --rm testes-depois
 ```
 
-Os 32 testes devem passar no `antes/`, com PHP 7.4, e no `depois/`, com PHP 8.4. Para ver o que acontece com o `antes/` no PHP 8.4:
+Os 32 testes comuns devem passar no `antes/`, com PHP 7.4, e no `depois/`, com PHP 8.4. O `depois/` tem mais 14, que verificam a segurança do login. Para ver o que acontece com o `antes/` no PHP 8.4:
 
 ```powershell
 docker compose -f compose.testes.yaml run --rm -e SISTEMA=http://antes-php84 testes-antes
