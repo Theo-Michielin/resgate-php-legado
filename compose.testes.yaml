@@ -1,0 +1,63 @@
+# Ambiente só dos testes: tem o próprio banco, que some quando é desligado,
+# e não abre nenhuma porta. As senhas não protegem nada, por isso ficam aqui.
+name: resgate-testes
+
+x-banco: &banco
+  BANCO_SERVIDOR: mysql
+  BANCO_NOME: balcao_antes
+  BANCO_USUARIO: antes
+  BANCO_SENHA: so-para-testes
+
+services:
+  testes:
+    build:
+      context: depois
+      dockerfile: ../docker/testes.Dockerfile
+    environment:
+      <<: *banco
+      # Para testar o mesmo sistema no PHP 8.4: -e SISTEMA=http://antes-php84
+      SISTEMA: http://antes
+    volumes:
+      - ./testes:/projeto/testes:ro
+      - ./banco/antes:/projeto/banco/antes:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      antes:
+        condition: service_started
+      antes-php84:
+        condition: service_started
+
+  antes:
+    build:
+      context: docker
+      args:
+        VERSAO_PHP: "7.4"
+    volumes:
+      - ./antes:/var/www/html:ro
+    environment: *banco
+
+  antes-php84:
+    build:
+      context: docker
+      args:
+        VERSAO_PHP: "8.4"
+    volumes:
+      - ./antes:/var/www/html:ro
+    environment: *banco
+
+  mysql:
+    image: mysql:8.4
+    command: --performance-schema=OFF
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: balcao_antes
+      MYSQL_USER: antes
+      MYSQL_PASSWORD: so-para-testes
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 2s
+      timeout: 5s
+      retries: 60

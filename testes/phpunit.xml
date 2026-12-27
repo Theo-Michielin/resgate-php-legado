@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="../depois/vendor/autoload.php"
+         colors="true"
+         recordTestRunHistory="false"
+         testdox="true"
+         failOnWarning="true"
+         failOnRisky="true"
+         failOnEmptyTestSuite="true">
+    <testsuites>
+        <testsuite name="comuns">
+            <directory>comuns</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
