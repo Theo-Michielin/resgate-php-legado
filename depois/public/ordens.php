@@ -14,8 +14,7 @@ if (isset($_GET['busca'])) {
 
 $sql = "SELECT ordens.*, clientes.nome AS cliente FROM ordens, clientes WHERE ordens.cliente_id = clientes.id";
 
-// se nao for numero procura pelo texto
-if ($busca == 0) {
+if (!ctype_digit($busca)) {
     $sql .= " AND (clientes.nome LIKE '%$busca%' OR ordens.aparelho LIKE '%$busca%')";
 } else {
     $sql .= " AND ordens.id = '$busca'";
