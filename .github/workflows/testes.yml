@@ -21,3 +21,11 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker compose -f compose.testes.yaml build
       - run: docker compose -f compose.testes.yaml run --rm testes-${{ matrix.versao }}
+
+  analise:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose -f compose.testes.yaml run --rm analise
