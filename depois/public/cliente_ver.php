@@ -13,6 +13,7 @@ $resultado = mysqli_query($conexao, "SELECT * FROM clientes WHERE id = $id");
 $cliente = mysqli_fetch_assoc($resultado);
 
 $resultado = mysqli_query($conexao, "SELECT * FROM ordens WHERE cliente_id = $id ORDER BY data_entrada DESC");
+$ordens = [];
 while ($linha = mysqli_fetch_assoc($resultado)) {
     $ordens[] = $linha;
 }
