@@ -51,6 +51,17 @@ services:
       mysql: *pronto
       depois: *iniciado
 
+  analise:
+    image: resgate-testes-phpunit
+    build: *phpunit
+    command: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+    volumes:
+      - ./depois/comandos:/projeto/depois/comandos:ro
+      - ./depois/phpstan.neon:/projeto/depois/phpstan.neon:ro
+      - ./depois/public:/projeto/depois/public:ro
+      - ./depois/src:/projeto/depois/src:ro
+      - ./depois/telas:/projeto/depois/telas:ro
+
   antes:
     build:
       context: docker

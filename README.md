@@ -22,7 +22,7 @@ Terminei o técnico em Informática para Internet no IFRS e este é o primeiro p
 
 ## Situação atual
 
-O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O `depois/` já faz o mesmo no PHP 8.4, com um login novo e seguro. As telas de clientes e ordens **ainda têm as falhas do legado** e são o próximo passo.
+O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O `depois/` já faz o mesmo no PHP 8.4, com o login e as telas de clientes já refeitos. As telas de ordens **ainda têm as falhas do legado** e são o próximo passo.
 
 ## Como rodar
 
@@ -90,7 +90,7 @@ docker compose -f compose.testes.yaml run --rm testes-antes
 docker compose -f compose.testes.yaml run --rm testes-depois
 ```
 
-Os 32 testes comuns devem passar no `antes/`, com PHP 7.4, e no `depois/`, com PHP 8.4. O `depois/` tem mais 14, que verificam a segurança do login. Para ver o que acontece com o `antes/` no PHP 8.4:
+Os 32 testes comuns devem passar no `antes/`, com PHP 7.4, e no `depois/`, com PHP 8.4. O `depois/` tem mais 29, que verificam a segurança do login e das telas de clientes. Para ver o que acontece com o `antes/` no PHP 8.4:
 
 ```powershell
 docker compose -f compose.testes.yaml run --rm -e SISTEMA=http://antes-php84 testes-antes
@@ -98,10 +98,16 @@ docker compose -f compose.testes.yaml run --rm -e SISTEMA=http://antes-php84 tes
 
 Nesse caso, 8 testes **devem falhar**. Eles mostram o que a troca de versão quebraria, como explica o [diagnóstico](docs/DIAGNOSTICO.md).
 
+O PHPStan lê o código do `depois/` e aponta erros sem executá-lo:
+
+```powershell
+docker compose -f compose.testes.yaml run --rm analise
+```
+
 Para desligar o ambiente de testes:
 
 ```powershell
 docker compose -f compose.testes.yaml down
 ```
 
-O GitHub também roda os testes a cada pull request.
+O GitHub também roda os testes e a análise a cada pull request.

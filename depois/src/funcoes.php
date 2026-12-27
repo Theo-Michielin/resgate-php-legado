@@ -5,12 +5,23 @@ function e(string|int|null $texto): string
     return htmlspecialchars((string) $texto);
 }
 
-/** Campo de texto enviado por formulário. Uma lista no lugar do texto é ignorada. */
-function texto(string $campo): string
+/** Texto vindo do navegador. Se vier uma lista no lugar, é ignorada. */
+function texto(mixed $valor): string
 {
-    $valor = $_POST[$campo] ?? '';
-
     return is_string($valor) ? trim($valor) : '';
+}
+
+/** Número de um registro vindo do endereço. Zero nunca existe no banco. */
+function numero(mixed $valor): int
+{
+    return is_string($valor) && ctype_digit($valor) ? (int) $valor : 0;
+}
+
+function naoEncontrado(string $mensagem): never
+{
+    http_response_code(404);
+    tela('nao_encontrado', 'Não encontrado', ['mensagem' => $mensagem]);
+    exit;
 }
 
 /** Mostra uma tela da pasta telas/ com o cabeçalho e o rodapé comuns. */

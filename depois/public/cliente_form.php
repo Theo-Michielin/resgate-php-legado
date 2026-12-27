@@ -1,61 +1,41 @@
 <?php
+
+use Balcao\Clientes;
+use Balcao\Conexao;
+use Balcao\Csrf;
+use Balcao\Sessao;
+
 require __DIR__ . '/../src/inicio.php';
 
-Balcao\Sessao::exigirLogin();
-include 'conexao.php';
+Sessao::exigirLogin();
 
-$id = '';
+$clientes = new Clientes(Conexao::abrir());
+$cliente = ['nome' => '', 'telefone' => '', 'email' => '', 'endereco' => ''];
+$id = null;
+$erros = [];
+
 if (isset($_GET['id'])) {
-    $id = $_GET['id'];
+    $id = numero($_GET['id']);
+    $cliente = $clientes->encontrar($id) ?? naoEncontrado('Cliente não encontrado');
 }
 
-$erro = '';
-$cliente = array('nome' => '', 'telefone' => '', 'email' => '', 'endereco' => '');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    Csrf::conferir();
 
-if (isset($_POST['nome'])) {
-    $nome = $_POST['nome'];
-    $telefone = $_POST['telefone'];
-    $email = $_POST['email'];
-    $endereco = $_POST['endereco'];
+    foreach (['nome', 'telefone', 'email', 'endereco'] as $campo) {
+        $cliente[$campo] = texto($_POST[$campo] ?? '');
+    }
+    $erros = $clientes->validar($cliente);
 
-    if ($nome == '') {
-        $erro = 'Preencha o nome do cliente';
-        $cliente = $_POST;
-    } else {
-        if ($id == '') {
-            mysqli_query($conexao, "INSERT INTO clientes (nome, telefone, email, endereco) VALUES ('$nome', '$telefone', '$email', '$endereco')");
-        } else {
-            mysqli_query($conexao, "UPDATE clientes SET nome = '$nome', telefone = '$telefone', email = '$email', endereco = '$endereco' WHERE id = $id");
-        }
+    if (!$erros) {
+        $id ? $clientes->alterar($id, $cliente) : $clientes->cadastrar($cliente);
         header('Location: clientes.php');
         exit;
     }
-} elseif ($id != '') {
-    $resultado = mysqli_query($conexao, "SELECT * FROM clientes WHERE id = $id");
-    $cliente = mysqli_fetch_assoc($resultado);
 }
 
-$campos = array('nome' => 'Nome', 'telefone' => 'Telefone', 'email' => 'E-mail', 'endereco' => 'Endereço');
-
-$titulo = 'Cliente';
-require __DIR__ . '/../telas/topo.php';
-?>
-    <h2><?php echo $id == '' ? 'Novo cliente' : 'Editar cliente'; ?></h2>
-    <?php if ($erro != '') { ?>
-        <p class="erro"><?php echo $erro; ?></p>
-    <?php } ?>
-    <form method="post" action="cliente_form.php<?php if ($id != '') echo '?id=' . $id; ?>">
-        <table>
-            <?php foreach ($campos as $campo => $rotulo) { ?>
-            <tr>
-                <td><?php echo $rotulo; ?>:</td>
-                <td><input type="text" name="<?php echo $campo; ?>" size="40" value="<?php echo $cliente[$campo]; ?>"></td>
-            </tr>
-            <?php } ?>
-            <tr>
-                <td></td>
-                <td><input type="submit" value="Salvar"></td>
-            </tr>
-        </table>
-    </form>
-<?php require __DIR__ . '/../telas/fim.php'; ?>
+tela('cliente_form', $id ? 'Editar cliente' : 'Novo cliente', [
+    'id' => $id,
+    'cliente' => $cliente,
+    'erros' => $erros,
+]);
