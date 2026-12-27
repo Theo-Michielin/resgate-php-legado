@@ -22,7 +22,7 @@ Terminei o técnico em Informática para Internet no IFRS e este é o primeiro p
 
 ## Situação atual
 
-O ambiente está pronto, com uma página de teste em cada versão. O sistema ainda não foi construído.
+O `antes/` já tem login e uma tela inicial com as ordens em aberto. Faltam as telas de clientes, ordens e busca. O `depois/` ainda é só uma página de teste.
 
 ## Como rodar
 
@@ -41,7 +41,15 @@ O ambiente está pronto, com uma página de teste em cada versão. O sistema ain
    docker compose up -d --build
    ```
 
-3. Abra no navegador:
+3. Crie os dados inventados do `antes/`. O comando sorteia a senha da funcionária `marina` e a mostra no terminal:
+
+   ```powershell
+   docker compose exec antes php /banco/criar-dados.php
+   ```
+
+   Se perder a senha, rode o mesmo comando com `--recriar` no final. Ele apaga tudo e cria os dados de novo.
+
+4. Abra no navegador:
 
    - `http://localhost:8074`: `antes/` no PHP 7.4
    - `http://localhost:8084`: `depois/` no PHP 8.4
