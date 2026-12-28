@@ -19,3 +19,4 @@
             </tr>
         </table>
     </form>
+    <p><a href="primeiro_acesso.php">Tenho um código para criar minha senha</a></p>

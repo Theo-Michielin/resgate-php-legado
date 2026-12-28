@@ -63,9 +63,9 @@ abstract class TesteDoSistema extends TestCase
     }
 
     /** Devolve o código de saída e tudo o que o comando mostrou. */
-    private function executar(string $comando, string $entrada = ''): array
+    protected function executar(string $comando, string $entrada = '', array $ambiente = []): array
     {
-        $processo = proc_open("php $comando 2>&1", [['pipe', 'r'], ['pipe', 'w']], $canais);
+        $processo = proc_open("php $comando 2>&1", [['pipe', 'r'], ['pipe', 'w']], $canais, null, $ambiente + getenv());
         fwrite($canais[0], $entrada);
         fclose($canais[0]);
         $saida = stream_get_contents($canais[1]);
