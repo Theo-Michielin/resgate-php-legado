@@ -91,7 +91,7 @@ docker compose -f compose.testes.yaml run --rm analise
 ```
 
 - **`testes-antes`:** 32 testes do que a loja usa, no `antes/`.
-- **`testes-depois`:** os mesmos 32 no `depois/` e mais 96, de segurança, validação, status, migração e telas.
+- **`testes-depois`:** os mesmos 32 no `depois/` e mais 98, de segurança, validação, status, migração e telas.
 - **`testes-backup`:** faz um backup, restaura em um banco vazio e compara o conteúdo.
 - **`analise`:** o PHPStan lê o código do `depois/` e aponta erros sem executá-lo.
 
