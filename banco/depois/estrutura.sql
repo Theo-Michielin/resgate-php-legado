@@ -7,7 +7,10 @@ CREATE TABLE funcionarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     usuario VARCHAR(50) NOT NULL UNIQUE,
-    senha VARCHAR(255) NOT NULL
+    -- Vazia até o funcionário criar a própria senha no primeiro acesso.
+    senha VARCHAR(255),
+    codigo_acesso CHAR(64),
+    codigo_vence_em DATETIME
 );
 
 CREATE TABLE clientes (

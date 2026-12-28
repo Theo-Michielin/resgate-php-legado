@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        versao: [antes, depois]
+        versao: [antes, depois, backup]
     steps:
       - uses: actions/checkout@v7
       - run: docker compose -f compose.testes.yaml build

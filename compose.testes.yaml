@@ -42,14 +42,34 @@ services:
     environment:
       <<: *banco-depois
       SISTEMA: http://depois
+      ANTIGO_SERVIDOR: mysql
+      ANTIGO_NOME: balcao_antes
+      ANTIGO_USUARIO: antes
+      ANTIGO_SENHA: so-para-testes
     volumes:
       - ./testes:/projeto/testes:ro
       - ./banco/depois:/banco:ro
+      - ./banco/antes:/banco-antigo:ro
       - ./depois/comandos:/projeto/depois/comandos:ro
       - ./depois/src:/projeto/depois/src:ro
     depends_on:
       mysql: *pronto
       depois: *iniciado
+
+  testes-backup:
+    image: mysql:8.4
+    entrypoint: [bash, /testes/backup.sh]
+    environment:
+      <<: *banco-depois
+      SENHA_ROOT: so-para-testes
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./testes:/testes:ro
+      - ./banco/depois:/banco:ro
+    tmpfs:
+      - /backups
+    depends_on:
+      mysql: *pronto
 
   analise:
     image: resgate-testes-phpunit
