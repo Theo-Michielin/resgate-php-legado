@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new MudancaNaoPermitida('Esse status não existe.');
         }
         $ordens->alterarStatus($id, $novo, $_SESSION['funcionario_id']);
+        Sessao::avisar("O status agora é \"$novo->value\".");
         header("Location: ordem_ver.php?id=$id");
         exit;
     } catch (MudancaNaoPermitida $problema) {
@@ -33,12 +34,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$status = Status::from($ordem['status']);
-
 tela('ordem_ver', "Ordem $id", [
     'ordem' => $ordem,
     'historico' => $ordens->historico($id),
-    'proximo' => $status->proximo(),
-    'anterior' => $status->anterior(),
+    'atual' => Status::from($ordem['status']),
     'erro' => $erro,
 ]);

@@ -1,47 +1,62 @@
-    <h2>Ordem número <?= e($ordem['id']) ?></h2>
+    <div class="linha-do-titulo">
+        <h1>Ordem <?= e($ordem['id']) ?></h1>
+        <a class="botao secundario" href="ordem_form.php?id=<?= e($ordem['id']) ?>">Editar ordem</a>
+    </div>
     <?php if ($erro !== '') { ?>
-        <p class="erro"><?= e($erro) ?></p>
+    <p class="mensagem erro" role="alert"><?= e($erro) ?></p>
     <?php } ?>
-    <table class="lista">
-        <tr><th>Cliente</th><td><?= e($ordem['cliente']) ?></td></tr>
-        <tr><th>Telefone</th><td><?= e($ordem['telefone']) ?></td></tr>
-        <tr><th>Aparelho</th><td><?= e($ordem['aparelho']) ?></td></tr>
-        <tr><th>Defeito relatado</th><td><?= nl2br(e($ordem['defeito'])) ?></td></tr>
-        <tr><th>Observações</th><td><?= nl2br(e($ordem['observacoes'])) ?></td></tr>
-        <tr><th>Entrada</th><td><?= data($ordem['data_entrada']) ?></td></tr>
-        <?php if ($ordem['data_entrega']) { ?>
-        <tr><th>Entrega</th><td><?= data($ordem['data_entrega']) ?></td></tr>
+    <ol class="etapas" aria-label="Etapas da ordem">
+        <?php foreach (Balcao\Status::cases() as $etapa) { ?>
+        <li<?= $etapa === $atual ? ' aria-current="step"' : ($etapa->numero() < $atual->numero() ? ' class="passou"' : '') ?>><?= e($etapa->value) ?></li>
         <?php } ?>
-        <tr class="destaque"><th>Status</th><td><?= e($ordem['status']) ?></td></tr>
+    </ol>
+    <div class="acoes">
+        <?php foreach (['Mudar para' => $atual->proximo(), 'Voltar para' => $atual->anterior()] as $acao => $status) {
+            if ($status) { ?>
+        <form method="post" action="ordem_ver.php?id=<?= e($ordem['id']) ?>">
+            <?= Balcao\Csrf::campo() ?>
+            <input type="hidden" name="status" value="<?= e($status->value) ?>">
+            <button<?= $acao === 'Voltar para' ? ' class="secundario"' : '' ?>><?= $acao ?> "<?= e($status->value) ?>"</button>
+        </form>
+        <?php }
+        } ?>
+    </div>
+    <table class="ficha">
+        <tr><th scope="row">Cliente</th><td><a class="solto" href="cliente_ver.php?id=<?= e($ordem['cliente_id']) ?>"><?= e($ordem['cliente']) ?></a></td></tr>
+        <tr><th scope="row">Telefone</th><td><?= informado($ordem['telefone']) ?></td></tr>
+        <tr><th scope="row">Aparelho</th><td><?= e($ordem['aparelho']) ?></td></tr>
+        <tr><th scope="row">Defeito relatado</th><td><?= informado($ordem['defeito']) ?></td></tr>
+        <tr><th scope="row">Observações</th><td><?= informado($ordem['observacoes']) ?></td></tr>
+        <tr><th scope="row">Entrada</th><td><?= data($ordem['data_entrada']) ?></td></tr>
+        <?php if ($ordem['data_entrega']) { ?>
+        <tr><th scope="row">Entrega</th><td><?= data($ordem['data_entrega']) ?></td></tr>
+        <?php } ?>
+        <tr><th scope="row">Status</th><td><?= e($ordem['status']) ?></td></tr>
     </table>
-    <p><a href="ordem_form.php?id=<?= e($ordem['id']) ?>">Editar ordem</a></p>
-    <?php foreach (['Mudar para' => $proximo, 'Voltar para' => $anterior] as $acao => $status) {
-        if ($status) { ?>
-    <form method="post" action="ordem_ver.php?id=<?= e($ordem['id']) ?>" class="mudar-status">
-        <?= Balcao\Csrf::campo() ?>
-        <input type="hidden" name="status" value="<?= e($status->value) ?>">
-        <button><?= $acao ?> "<?= e($status->value) ?>"</button>
-    </form>
-    <?php }
-    } ?>
     <h2>Histórico</h2>
     <?php if (!$historico) { ?>
-        <p>Nenhuma mudança registrada para esta ordem.</p>
+    <div class="vazio">
+        <p>Nenhuma mudança registrada para esta ordem. As próximas aparecem aqui, com data e funcionário.</p>
+    </div>
     <?php } else { ?>
     <table class="lista">
-        <tr>
-            <th>Data</th>
-            <th>De</th>
-            <th>Para</th>
-            <th>Funcionário</th>
-        </tr>
-        <?php foreach ($historico as $mudanca) { ?>
-        <tr>
-            <td><?= data($mudanca['mudou_em'], 'd/m/Y H:i') ?></td>
-            <td><?= e($mudanca['status_anterior'] ?? 'ordem aberta') ?></td>
-            <td><?= e($mudanca['status_novo']) ?></td>
-            <td><?= e($mudanca['funcionario']) ?></td>
-        </tr>
-        <?php } ?>
+        <thead>
+            <tr>
+                <th scope="col">Data</th>
+                <th scope="col">De</th>
+                <th scope="col">Para</th>
+                <th scope="col">Funcionário</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($historico as $mudanca) { ?>
+            <tr>
+                <td class="data principal"><?= data($mudanca['mudou_em'], 'd/m/Y H:i') ?></td>
+                <td data-rotulo="De"><?= e($mudanca['status_anterior'] ?? 'ordem aberta') ?></td>
+                <td data-rotulo="Para"><?= e($mudanca['status_novo']) ?></td>
+                <td data-rotulo="Funcionário"><?= e($mudanca['funcionario']) ?></td>
+            </tr>
+            <?php } ?>
+        </tbody>
     </table>
     <?php } ?>

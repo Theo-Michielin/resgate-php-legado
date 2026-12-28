@@ -12,12 +12,12 @@ enum Status: string
 
     public function proximo(): ?self
     {
-        return self::cases()[$this->posicao() + 1] ?? null;
+        return self::cases()[$this->numero()] ?? null;
     }
 
     public function anterior(): ?self
     {
-        return self::cases()[$this->posicao() - 1] ?? null;
+        return self::cases()[$this->numero() - 2] ?? null;
     }
 
     /** Avança uma etapa por vez. Voltar uma também é permitido, para corrigir um engano. */
@@ -26,8 +26,9 @@ enum Status: string
         return $novo === $this->proximo() || $novo === $this->anterior();
     }
 
-    private function posicao(): int
+    /** Número da etapa: 1 para recebido, 4 para entregue. */
+    public function numero(): int
     {
-        return (int) array_search($this, self::cases(), true);
+        return (int) array_search($this, self::cases(), true) + 1;
     }
 }

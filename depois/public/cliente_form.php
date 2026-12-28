@@ -28,8 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $erros = $clientes->validar($cliente);
 
     if (!$erros) {
-        $id ? $clientes->alterar($id, $cliente) : $clientes->cadastrar($cliente);
-        header('Location: clientes.php');
+        if ($id) {
+            $clientes->alterar($id, $cliente);
+        } else {
+            $id = $clientes->cadastrar($cliente);
+        }
+        Sessao::avisar('Cliente salvo.');
+        header("Location: cliente_ver.php?id=$id");
         exit;
     }
 }

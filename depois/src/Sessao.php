@@ -32,6 +32,21 @@ class Sessao
         session_regenerate_id(true);
     }
 
+    /** Guarda uma mensagem para a próxima página, que abre depois de salvar. */
+    public static function avisar(string $mensagem): void
+    {
+        $_SESSION['aviso'] = $mensagem;
+    }
+
+    /** Devolve a mensagem e a apaga, para aparecer uma vez só. */
+    public static function aviso(): string
+    {
+        $mensagem = $_SESSION['aviso'] ?? '';
+        unset($_SESSION['aviso']);
+
+        return $mensagem;
+    }
+
     public static function exigirLogin(): void
     {
         if (!isset($_SESSION['funcionario_id'])) {

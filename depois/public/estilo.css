@@ -1,14 +1,175 @@
-body { font-family: Verdana, Arial, sans-serif; font-size: 12px; margin: 0; background: #e9e9e9; }
-#topo { background: #1f4e79; color: #fff; font-size: 20px; font-weight: bold; padding: 12px; }
-#menu { background: #d0d7de; border-bottom: 1px solid #999; padding: 6px 12px; }
-#menu span { float: right; }
-#conteudo { background: #fff; border: 1px solid #ccc; margin: 12px; padding: 12px; }
-h2 { font-size: 16px; margin-top: 0; }
-.lista { border-collapse: collapse; width: 100%; }
-.lista th, .lista td { border: 1px solid #bbb; padding: 4px 6px; text-align: left; }
-.lista th { background: #dfe6ed; }
-.erro { color: #c00; font-weight: bold; }
-.destaque td { font-weight: bold; }
-#menu form { display: inline; }
-.mudar-status { display: inline; }
-.mudar-status + h2 { margin-top: 18px; }
+:root {
+    --tinta: #1b2733;
+    --tinta-fraca: #4d5b68;
+    --fundo: #eef1f4;
+    --papel: #fff;
+    --linha: #c9d1d9;
+    --borda-campo: #6b7885;
+    --azul: #1f4e79;
+    --azul-escuro: #143653;
+    --erro: #a8071a;
+    --certo: #1d5a2e;
+    /* Alinha o topo e o menu com o conteúdo, que tem no máximo 1000px. */
+    --lateral: max(20px, (100% - 960px) / 2);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--tinta);
+    font: 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+a { color: var(--azul); }
+.solto { display: inline-block; padding: 10px 0; }
+
+/* O mesmo contorno em tudo que recebe foco: quem usa o teclado sempre sabe onde está. */
+:focus-visible { outline: 3px solid #b35900; outline-offset: 2px; }
+
+.pular { position: absolute; left: -999px; }
+.pular:focus { left: 8px; top: 8px; z-index: 2; background: var(--papel); padding: 8px 12px; }
+
+/* Topo e menu */
+#topo { background: var(--azul); color: #fff; padding: 12px var(--lateral); font-size: 1.25rem; font-weight: 600; }
+
+#menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    background: var(--papel);
+    border-bottom: 1px solid var(--linha);
+    padding: 0 var(--lateral);
+}
+#menu a { padding: 11px 14px; border-bottom: 3px solid transparent; text-decoration: none; }
+#menu a:first-child { margin-left: -14px; }
+#menu a:hover { text-decoration: underline; }
+#menu a[aria-current] { border-color: var(--azul); color: var(--tinta); font-weight: 600; }
+#menu .funcionario { margin-left: auto; padding: 8px 12px 8px 0; color: var(--tinta-fraca); }
+
+#conteudo { max-width: 1000px; margin: 0 auto; padding: 24px 20px 48px; }
+#conteudo:focus { outline: none; }
+
+h1 { margin: 0 0 16px; font-size: 1.6rem; line-height: 1.25; }
+h2 { margin: 32px 0 12px; font-size: 1.2rem; }
+h1, td, dd { overflow-wrap: anywhere; }
+
+.linha-do-titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px; margin-bottom: 16px; }
+.linha-do-titulo h1 { margin: 0; }
+
+/* Botões. Os links com cara de botão começam uma tarefa. */
+button, .botao {
+    display: inline-block;
+    min-height: 44px;
+    padding: 9px 18px;
+    border: 1px solid var(--azul);
+    border-radius: 4px;
+    background: var(--azul);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+button:hover, .botao:hover { background: var(--azul-escuro); }
+.secundario { background: var(--papel); color: var(--azul); }
+.secundario:hover { background: var(--fundo); color: var(--azul-escuro); }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+
+/* Formulários */
+.formulario { max-width: 520px; }
+.campo { margin-bottom: 18px; }
+label { display: block; margin-bottom: 4px; font-weight: 600; }
+.dica { color: var(--tinta-fraca); font-weight: 400; }
+
+/* Letra de 16px ou mais: com menos, o iPhone aproxima a tela a cada campo. */
+input, select, textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid var(--borda-campo);
+    border-radius: 4px;
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+}
+input[type="date"] { max-width: 200px; }
+[aria-invalid] { border: 2px solid var(--erro); }
+
+.busca { margin-bottom: 20px; }
+.busca div { display: flex; gap: 8px; max-width: 520px; }
+
+/* Mensagens */
+.erro { margin: 4px 0 0; color: var(--erro); font-weight: 600; }
+.mensagem { margin: 0 0 20px; padding: 10px 14px; border-left: 5px solid var(--certo); background: #e4f1e7; color: var(--certo); font-weight: 600; }
+.mensagem.erro { border-color: var(--erro); background: #fbe9eb; color: var(--erro); }
+.vazio { padding: 24px; border: 1px dashed var(--borda-campo); background: var(--papel); }
+.vazio p { margin: 0 0 12px; }
+.vazio p:last-child { margin: 0; }
+.nao-informado { color: var(--tinta-fraca); }
+
+/* Listas */
+.lista { width: 100%; border-collapse: collapse; background: var(--papel); border: 1px solid var(--linha); }
+.lista th, .lista td { padding: 11px 14px; border-bottom: 1px solid var(--linha); text-align: left; vertical-align: top; }
+.lista th { color: var(--tinta-fraca); font-size: .9rem; }
+.lista tbody tr:hover { background: #f5f8fb; }
+.numero { font-weight: 600; font-variant-numeric: tabular-nums; }
+.data { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* A área de clique do número cobre a linha inteira da ordem. */
+.clicavel tr { position: relative; }
+.clicavel .numero a::after { content: ""; position: absolute; inset: 0; }
+
+.lista .opcoes { padding-top: 0; padding-bottom: 0; white-space: nowrap; }
+.opcoes a { display: inline-block; padding: 11px 10px; }
+.opcoes a:first-child { margin-left: -10px; }
+
+.ficha { width: 100%; border-collapse: collapse; background: var(--papel); border: 1px solid var(--linha); }
+.ficha th, .ficha td { padding: 9px 14px; border-bottom: 1px solid var(--linha); text-align: left; vertical-align: top; }
+.ficha th { width: 170px; color: var(--tinta-fraca); font-weight: 400; }
+.ficha .solto { padding: 9px 0; margin: -9px 0; }
+
+/* Status: quatro marcas, uma por etapa. Dá para entender sem depender da cor. */
+.status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.marcas { display: inline-flex; gap: 2px; }
+.marcas i { width: 7px; height: 14px; border: 1px solid var(--cor); }
+.marcas i.feita { background: var(--cor); }
+.recebido { --cor: #56636f; }
+.em-conserto { --cor: #8f5200; }
+.pronto { --cor: #1d6b39; font-weight: 600; }
+.entregue { --cor: #1f4e79; }
+
+.etapas { display: flex; margin: 0 0 20px; padding: 0; list-style: none; }
+.etapas li { flex: 1; padding-top: 8px; border-top: 6px solid var(--linha); color: var(--tinta-fraca); }
+.etapas li + li { margin-left: 4px; }
+.etapas .passou { border-color: var(--azul); }
+.etapas [aria-current] { border-color: var(--azul); color: var(--tinta); font-weight: 700; }
+
+@media (max-width: 640px) {
+    :root { --lateral: 14px; }
+    #menu a { padding-left: 10px; padding-right: 10px; }
+    #menu a:first-child { margin-left: -10px; }
+    #menu .funcionario { order: 1; width: 100%; margin: 0; padding: 0 0 8px; font-size: .9rem; }
+    #menu form { margin-left: auto; }
+    #conteudo { padding: 18px 14px 40px; }
+
+    /* Cada linha vira um bloco, para ninguém precisar rolar a tela de lado. */
+    .lista thead { position: absolute; left: -999px; }
+    .lista, .lista tbody { display: block; }
+    .lista tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--linha); }
+    .lista tr:last-child { border-bottom: 0; }
+    .lista td { display: block; padding: 2px 0; border: 0; }
+    .lista td[data-rotulo]::before { content: attr(data-rotulo) ": "; color: var(--tinta-fraca); font-weight: 400; }
+    .lista .principal { font-weight: 600; }
+
+    /* Ordem: número e status em cima, cliente no meio, aparelho e entrada embaixo. */
+    .clicavel tr { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; }
+    .clicavel .numero { grid-area: 1 / 1; }
+    .clicavel .numero::before { content: "Ordem "; }
+    .clicavel .andamento { grid-area: 1 / 2; }
+    .clicavel .principal { grid-column: 1 / -1; }
+    .ficha th { width: 110px; padding-right: 0; }
+    .etapas { font-size: .85rem; line-height: 1.3; }
+}

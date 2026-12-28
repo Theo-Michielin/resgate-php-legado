@@ -11,7 +11,7 @@ date_default_timezone_set('America/Sao_Paulo');
 set_exception_handler(function (Throwable $erro): void {
     error_log((string) $erro);
     http_response_code(500);
-    echo '<p>Algo deu errado e a operação pode não ter sido concluída. Volte e confira antes de tentar de novo.</p>';
+    tela('erro', 'Erro');
 });
 
 Sessao::iniciar();
