@@ -44,7 +44,7 @@ services:
     depends_on: [antes, antes-php84]
 
   depois:
-    build:
+    build: &php-depois
       context: depois
       dockerfile: ../docker/depois.Dockerfile
     ports:
@@ -55,11 +55,28 @@ services:
       - ./depois/src:/var/www/html/src
       - ./depois/telas:/var/www/html/telas
       - ./banco/depois:/banco:ro
-    environment:
+    environment: &banco-depois
       BANCO_SERVIDOR: mysql
       BANCO_NOME: balcao_depois
       BANCO_USUARIO: depois
       BANCO_SENHA: ${SENHA_BANCO_DEPOIS:?defina no arquivo .env}
+    depends_on: *espera-mysql
+
+  # Só a migração conhece os dois bancos. O site do depois/ não acessa o antigo.
+  migracao:
+    profiles: [dados]
+    build: *php-depois
+    entrypoint: [php, comandos/migrar.php]
+    volumes:
+      - ./depois/comandos:/var/www/html/comandos:ro
+      - ./depois/src:/var/www/html/src:ro
+      - ./banco/depois:/banco:ro
+    environment:
+      <<: *banco-depois
+      ANTIGO_SERVIDOR: mysql
+      ANTIGO_NOME: balcao_antes
+      ANTIGO_USUARIO: antes
+      ANTIGO_SENHA: ${SENHA_BANCO_ANTES:?defina no arquivo .env}
     depends_on: *espera-mysql
 
   mysql:
