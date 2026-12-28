@@ -38,8 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$erros) {
         if ($id) {
             $ordens->alterar($id, $ordem);
+            Sessao::avisar('Ordem salva.');
         } else {
             $id = $ordens->abrir($ordem, $_SESSION['funcionario_id']);
+            Sessao::avisar("Ordem aberta. O número dela é $id.");
         }
         header("Location: ordem_ver.php?id=$id");
         exit;

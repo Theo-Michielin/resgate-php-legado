@@ -22,7 +22,7 @@ Terminei o técnico em Informática para Internet no IFRS e este é o primeiro p
 
 ## Situação atual
 
-O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O `depois/` já faz o mesmo no PHP 8.4, com todas as telas refeitas e os 11 problemas do diagnóstico corrigidos. Também impede pular etapas de uma ordem e guarda o histórico de status. Um comando leva os dados do sistema antigo para o novo, e outros dois fazem o backup e a restauração. O próximo passo é o visual.
+O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O `depois/` já faz o mesmo no PHP 8.4, com todas as telas refeitas e os 11 problemas do diagnóstico corrigidos. Também impede pular etapas de uma ordem e guarda o histórico de status. Um comando leva os dados do sistema antigo para o novo, e outros dois fazem o backup e a restauração. As telas funcionam no computador e no celular.
 
 ## Como rodar
 
@@ -83,6 +83,19 @@ docker compose --profile relatorio down
 
 As páginas só abrem no próprio computador, e o MySQL não fica acessível fora do Docker.
 
+## Abrir no celular
+
+Com o computador e o celular no mesmo Wi-Fi, este comando abre só o `depois/` na rede, na porta 8090:
+
+```powershell
+docker compose run --rm -p 8090:80 depois
+```
+
+No celular, abra `http://` seguido do endereço IPv4 do computador, que aparece no comando `ipconfig`, e de `:8090`. Exemplo: `http://192.168.0.10:8090`. Para fechar, aperte **Ctrl+C** no terminal.
+
+> [!WARNING]
+> Faça isso só no Wi-Fi de casa e com uma senha de teste. O endereço não usa HTTPS, então a senha passa pela rede sem proteção. O `antes/` nunca deve ser aberto na rede.
+
 ## Migração, backup e restauração
 
 **A migração** copia funcionários, clientes e ordens, com os mesmos números, e compara as quantidades no final. O sistema antigo só é lido. Se houver algo que o novo não aceita, como uma ordem de um cliente que não existe, ela lista os problemas e não copia nada. Para apagar o que há no `depois/` e migrar de novo:
@@ -117,7 +130,7 @@ docker compose -f compose.testes.yaml run --rm testes-depois
 docker compose -f compose.testes.yaml run --rm testes-backup
 ```
 
-Os 32 testes comuns devem passar no `antes/`, com PHP 7.4, e no `depois/`, com PHP 8.4. O `depois/` tem mais 81, que verificam a segurança, a validação, a regra de status e a migração. O terceiro comando faz um backup, restaura em um banco vazio e compara o conteúdo. Para ver o que acontece com o `antes/` no PHP 8.4:
+Os 32 testes comuns devem passar no `antes/`, com PHP 7.4, e no `depois/`, com PHP 8.4. O `depois/` tem mais 96, que verificam a segurança, a validação, a regra de status, a migração e as telas. O terceiro comando faz um backup, restaura em um banco vazio e compara o conteúdo. Para ver o que acontece com o `antes/` no PHP 8.4:
 
 ```powershell
 docker compose -f compose.testes.yaml run --rm -e SISTEMA=http://antes-php84 testes-antes

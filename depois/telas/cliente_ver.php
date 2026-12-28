@@ -1,31 +1,19 @@
-    <h2><?= e($cliente['nome']) ?></h2>
+    <div class="linha-do-titulo">
+        <h1><?= e($cliente['nome']) ?></h1>
+        <a class="botao" href="ordem_form.php?cliente_id=<?= e($cliente['id']) ?>">Nova ordem</a>
+    </div>
     <p>
-        Telefone: <?= e($cliente['telefone']) ?><br>
-        E-mail: <?= e($cliente['email']) ?><br>
-        Endereço: <?= e($cliente['endereco']) ?>
+        Telefone: <?= informado($cliente['telefone']) ?><br>
+        E-mail: <?= informado($cliente['email']) ?><br>
+        Endereço: <?= informado($cliente['endereco']) ?>
     </p>
-    <p>
-        <a href="cliente_form.php?id=<?= e($cliente['id']) ?>">Editar cliente</a> |
-        <a href="ordem_form.php?cliente_id=<?= e($cliente['id']) ?>">Nova ordem</a>
-    </p>
+    <p><a class="solto" href="cliente_form.php?id=<?= e($cliente['id']) ?>">Editar cliente</a></p>
     <h2>Ordens do cliente (<?= count($ordens) ?>)</h2>
     <?php if (!$ordens) { ?>
+    <div class="vazio">
         <p>Este cliente ainda não tem ordens.</p>
-    <?php } else { ?>
-    <table class="lista">
-        <tr>
-            <th>Número</th>
-            <th>Aparelho</th>
-            <th>Status</th>
-            <th>Entrada</th>
-        </tr>
-        <?php foreach ($ordens as $ordem) { ?>
-        <tr>
-            <td><a href="ordem_ver.php?id=<?= e($ordem['id']) ?>"><?= e($ordem['id']) ?></a></td>
-            <td><?= e($ordem['aparelho']) ?></td>
-            <td><?= e($ordem['status']) ?></td>
-            <td><?= data($ordem['data_entrada']) ?></td>
-        </tr>
-        <?php } ?>
-    </table>
-    <?php } ?>
+    </div>
+    <?php } else {
+        $semCliente = true;
+        require __DIR__ . '/lista_de_ordens.php';
+    } ?>

@@ -51,11 +51,14 @@ class Clientes
         return $erros;
     }
 
-    public function cadastrar(array $dados): void
+    /** Cadastra o cliente e devolve o número dele. */
+    public function cadastrar(array $dados): int
     {
         $this->banco
             ->prepare('INSERT INTO clientes (nome, telefone, email, endereco) VALUES (?, ?, ?, ?)')
             ->execute([$dados['nome'], $dados['telefone'], $dados['email'], $dados['endereco']]);
+
+        return (int) $this->banco->lastInsertId();
     }
 
     public function alterar(int $id, array $dados): void
