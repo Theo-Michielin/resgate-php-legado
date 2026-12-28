@@ -79,6 +79,22 @@ services:
       ANTIGO_SENHA: ${SENHA_BANCO_ANTES:?defina no arquivo .env}
     depends_on: *espera-mysql
 
+  backup: &backup
+    profiles: [dados]
+    image: mysql:8.4
+    entrypoint: [bash, /scripts/backup.sh]
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./backups:/backups
+    environment:
+      <<: *banco-depois
+      TZ: America/Sao_Paulo
+    depends_on: *espera-mysql
+
+  restaurar:
+    <<: *backup
+    entrypoint: [bash, /scripts/restaurar.sh]
+
   mysql:
     image: mysql:8.4
     # Economiza memória; são métricas que este projeto não usa.

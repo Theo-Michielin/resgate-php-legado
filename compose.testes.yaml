@@ -56,6 +56,21 @@ services:
       mysql: *pronto
       depois: *iniciado
 
+  testes-backup:
+    image: mysql:8.4
+    entrypoint: [bash, /testes/backup.sh]
+    environment:
+      <<: *banco-depois
+      SENHA_ROOT: so-para-testes
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./testes:/testes:ro
+      - ./banco/depois:/banco:ro
+    tmpfs:
+      - /backups
+    depends_on:
+      mysql: *pronto
+
   analise:
     image: resgate-testes-phpunit
     build: *phpunit
