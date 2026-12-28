@@ -1,28 +1,30 @@
 # resgate-php-legado
 
-Um sistema de ordens de serviço feito em PHP 7.4, com problemas comuns em sistemas antigos, e a sua atualização para PHP 8.4, com segurança e testes.
+Uma assistência técnica usa um sistema de ordens de serviço em PHP 7.4, versão que não recebe mais correções de segurança. Só trocar para o PHP 8.4 deixaria a lista de ordens vazia, sem mostrar erro, e pararia o cadastro de clientes.
+
+Neste projeto, faço essa atualização por etapas: diagnóstico, testes, correções e migração dos dados.
+
+![A lista de ordens no sistema antigo e no atualizado](docs/imagens/antes-depois.png)
+
+É um projeto de demonstração. A loja, chamada Balcão do Conserto, é fictícia, os dados são inventados e o sistema antigo foi criado para este estudo. Uso IA como apoio e reviso e testo o resultado.
 
 > [!CAUTION]
-> **A pasta `antes/` será insegura de propósito.** Ela vai conter falhas reais, como SQL injection e XSS, para fins de estudo. Nunca publique essa versão na internet nem use dados reais nela.
+> **A pasta `antes/` é insegura de propósito.** Ela contém falhas reais, como SQL injection e XSS, para fins de estudo. Nunca publique essa versão na internet nem use dados reais nela.
 
-## Sobre o projeto
+## O que mudou
 
-Este é um projeto de demonstração. A assistência técnica, chamada Balcão do Conserto, é fictícia, os dados são inventados e o sistema legado foi criado para este estudo.
+| Assunto | `antes/` | `depois/` |
+| --- | --- | --- |
+| Versão | PHP 7.4 | PHP 8.4 |
+| Login | Dá para entrar sem a senha, por SQL injection | Consultas preparadas em todo o sistema |
+| Senhas | MD5 | `password_hash`, e cada funcionário cria a sua |
+| Textos digitados | Podem virar código na página (XSS) | São tratados antes de aparecer |
+| Formulários | Outro site pode enviá-los (CSRF) | Levam um código secreto, que é conferido |
+| Nomes como D'Ávila | Não são salvos, e ninguém é avisado | São salvos e encontrados |
+| Status da ordem | Pode pular etapas, sem registro | Segue uma regra e guarda quem mudou e quando |
+| Telas | Só para computador | Computador e celular |
 
-O repositório terá duas versões do mesmo sistema:
-
-- `antes/`: o sistema legado, em PHP 7.4 e MySQL.
-- `depois/`: o mesmo sistema atualizado para PHP 8.4.
-
-Uso IA como apoio e reviso e testo o resultado.
-
-## Por que fiz este projeto
-
-Terminei o técnico em Informática para Internet no IFRS e este é o primeiro projeto do meu portfólio. Ainda não tenho experiência profissional, então quis praticar uma situação comum no trabalho: pegar um sistema PHP antigo e atualizá-lo com segurança. Em vez de só mostrar o resultado final, quis deixar registrado cada problema, o risco e como foi corrigido.
-
-## Situação atual
-
-O `antes/` está completo: login, clientes, ordens de serviço e busca, funcionando no PHP 7.4. O [diagnóstico](docs/DIAGNOSTICO.md) mostra o que quebra no PHP 8.4 e quais falhas já existem hoje. O `depois/` já faz o mesmo no PHP 8.4, com todas as telas refeitas e os 11 problemas do diagnóstico corrigidos. Também impede pular etapas de uma ordem e guarda o histórico de status. Um comando leva os dados do sistema antigo para o novo, e outros dois fazem o backup e a restauração. As telas funcionam no computador e no celular.
+O [diagnóstico](docs/DIAGNOSTICO.md) explica os 11 problemas, com a prova, o risco e a pull request que corrigiu cada um.
 
 ## Como rodar
 
@@ -61,15 +63,9 @@ O `antes/` está completo: login, clientes, ordens de serviço e busca, funciona
    - `http://localhost:8074`: `antes/` no PHP 7.4, com a senha do passo 3
    - `http://localhost:8084`: `depois/` no PHP 8.4. Na primeira vez, clique em **Tenho um código para criar minha senha**
 
-Para criar outro funcionário no `depois/`, use `docker compose exec depois php comandos/criar-funcionario.php`.
+As páginas só abrem no próprio computador, e o MySQL não fica acessível fora do Docker.
 
-Para abrir também o `antes/` no PHP 8.4, em `http://localhost:8085`:
-
-```powershell
-docker compose --profile diagnostico up -d
-```
-
-Para comparar as duas versões e ver os erros reais no terminal:
+Para ver no terminal o que quebra e o que é inseguro no `antes/`:
 
 ```powershell
 docker compose run --rm relatorio
@@ -81,44 +77,7 @@ Para desligar tudo, sem apagar os dados:
 docker compose --profile relatorio down
 ```
 
-As páginas só abrem no próprio computador, e o MySQL não fica acessível fora do Docker.
-
-## Abrir no celular
-
-Com o computador e o celular no mesmo Wi-Fi, este comando abre só o `depois/` na rede, na porta 8090:
-
-```powershell
-docker compose run --rm -p 8090:80 depois
-```
-
-No celular, abra `http://` seguido do endereço IPv4 do computador, que aparece no comando `ipconfig`, e de `:8090`. Exemplo: `http://192.168.0.10:8090`. Para fechar, aperte **Ctrl+C** no terminal.
-
-> [!WARNING]
-> Faça isso só no Wi-Fi de casa e com uma senha de teste. O endereço não usa HTTPS, então a senha passa pela rede sem proteção. O `antes/` nunca deve ser aberto na rede.
-
-## Migração, backup e restauração
-
-**A migração** copia funcionários, clientes e ordens, com os mesmos números, e compara as quantidades no final. O sistema antigo só é lido. Se houver algo que o novo não aceita, como uma ordem de um cliente que não existe, ela lista os problemas e não copia nada. Para apagar o que há no `depois/` e migrar de novo:
-
-```powershell
-docker compose run --rm migracao --recriar
-```
-
-As senhas antigas não são copiadas, porque o MD5 é fácil de quebrar. Cada funcionário recebe um código, que vale 24 horas e uma vez só, e cria a própria senha. O mesmo comando, `gerar-codigo.php`, serve para quem esqueceu a senha.
-
-**O backup** salva o banco do `depois/` em um arquivo da pasta `backups/`:
-
-```powershell
-docker compose run --rm backup
-```
-
-**A restauração** troca o que está no banco pelo que está no arquivo e confere as quantidades. Use o nome que o backup mostrou:
-
-```powershell
-docker compose run --rm restaurar depois-2026-12-28-180000.sql --substituir
-```
-
-Sem `--substituir`, ela só aceita um banco vazio. Os backups têm dados dos clientes: não vão para o Git e devem ser guardados também fora deste computador.
+O [guia de uso](docs/USO.md) explica a migração, o backup, a restauração e como abrir no celular.
 
 ## Como testar
 
@@ -128,20 +87,18 @@ Os testes usam o sistema como uma pessoa: entram, cadastram, buscam e mudam o st
 docker compose -f compose.testes.yaml run --rm testes-antes
 docker compose -f compose.testes.yaml run --rm testes-depois
 docker compose -f compose.testes.yaml run --rm testes-backup
+docker compose -f compose.testes.yaml run --rm analise
 ```
 
-Os 32 testes comuns devem passar no `antes/`, com PHP 7.4, e no `depois/`, com PHP 8.4. O `depois/` tem mais 96, que verificam a segurança, a validação, a regra de status, a migração e as telas. O terceiro comando faz um backup, restaura em um banco vazio e compara o conteúdo. Para ver o que acontece com o `antes/` no PHP 8.4:
+- **`testes-antes`:** 32 testes do que a loja usa, no `antes/`.
+- **`testes-depois`:** os mesmos 32 no `depois/` e mais 96, de segurança, validação, status, migração e telas.
+- **`testes-backup`:** faz um backup, restaura em um banco vazio e compara o conteúdo.
+- **`analise`:** o PHPStan lê o código do `depois/` e aponta erros sem executá-lo.
+
+O GitHub roda tudo isso a cada pull request. Para ver o que a troca de versão quebraria, rode os testes comuns com o `antes/` no PHP 8.4. Nesse caso, 8 **devem falhar**:
 
 ```powershell
 docker compose -f compose.testes.yaml run --rm -e SISTEMA=http://antes-php84 testes-antes
-```
-
-Nesse caso, 8 testes **devem falhar**. Eles mostram o que a troca de versão quebraria, como explica o [diagnóstico](docs/DIAGNOSTICO.md).
-
-O PHPStan lê o código do `depois/` e aponta erros sem executá-lo:
-
-```powershell
-docker compose -f compose.testes.yaml run --rm analise
 ```
 
 Para desligar o ambiente de testes:
@@ -150,4 +107,33 @@ Para desligar o ambiente de testes:
 docker compose -f compose.testes.yaml down
 ```
 
-O GitHub também roda os testes e a análise a cada pull request.
+## Decisões
+
+- **Testes antes das correções.** Eles foram feitos com o sistema antigo funcionando. Como as duas versões têm os mesmos endereços e campos, os mesmos testes servem para as duas.
+- **O `depois/` começou como cópia do `antes/`.** Assim, o histórico mostra o que mudou em cada tela, em vez de um sistema novo que apareceu pronto.
+- **Sem framework.** O sistema é pequeno, e assim fica visível como funcionam as sessões, a proteção dos formulários e as consultas.
+- **As senhas antigas não foram migradas.** O MD5 é fácil de quebrar. Cada funcionário recebe um código, que vale 24 horas e uma vez só, e cria uma senha nova.
+- **O status não pula etapas, mas pode voltar uma.** Cliques errados acontecem no balcão, e o histórico mostra a correção.
+- **A migração copia tudo ou nada.** Ela só lê o banco antigo e compara as quantidades no final.
+
+O [estudo de referências](docs/estudo-de-referencias.md) resume o que cinco sistemas de ordem de serviço de código aberto ensinaram antes do início.
+
+## Limitações
+
+- Não há limite de tentativas de login.
+- O projeto não configura HTTPS, que é indispensável para usar o sistema fora do próprio computador.
+- Trocar a senha não encerra as sessões já abertas em outros aparelhos.
+- Todos os funcionários podem fazer tudo. Não há níveis de acesso.
+- As ordens migradas começam sem histórico, porque o sistema antigo não o guardava.
+- O backup é manual e fica no mesmo computador, até alguém copiá-lo para outro lugar.
+- Não testei dois funcionários mudando a mesma ordem ao mesmo tempo.
+- O sistema não passou por uma revisão de segurança independente nem foi usado por uma loja real.
+
+## O que aprendi
+
+Terminei o técnico em Informática para Internet no IFRS, e este é o primeiro projeto do meu portfólio. Ainda não tenho experiência profissional, então quis praticar uma situação comum no trabalho: atualizar um sistema antigo sem estragar o que as pessoas usam.
+
+- **O pior erro pode ser o que não aparece.** O formulário quebrado mostra uma mensagem. A lista vazia parece normal, e alguém pode achar que o aparelho nunca deu entrada.
+- **Teste também precisa ser testado.** Retirar uma proteção de propósito mostra se algum teste percebe a falta dela.
+- **Backup só vale depois de restaurado.** Por isso, o projeto restaura o arquivo e compara os dados.
+- **Atualizar é mais do que trocar a versão.** As falhas de segurança já existiam no PHP 7.4 e continuariam no 8.4.
