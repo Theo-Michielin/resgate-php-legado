@@ -126,6 +126,7 @@ O [estudo de referências](docs/estudo-de-referencias.md) resume o que cinco sis
 - Todos os funcionários podem fazer tudo. Não há níveis de acesso.
 - As ordens migradas começam sem histórico, porque o sistema antigo não o guardava.
 - O backup é manual e fica no mesmo computador, até alguém copiá-lo para outro lugar.
+- As telas foram conferidas no Chrome, em larguras de celular e de computador, mas ainda não em um celular de verdade.
 - Não testei dois funcionários mudando a mesma ordem ao mesmo tempo.
 - O sistema não passou por uma revisão de segurança independente nem foi usado por uma loja real.
 
