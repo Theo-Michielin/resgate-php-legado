@@ -113,6 +113,19 @@ class PrimeiroAcessoTest extends TesteDoSistema
         self::assertStringContainsString('Não existe um funcionário', $saida);
     }
 
+    #[TestWith(['gerar-codigo.php marina'])]
+    #[TestWith(['criar-funcionario.php'])]
+    public function testComandoAvisaQueFaltaAMigracao(string $comando): void
+    {
+        Conexao::abrir()->exec('SET FOREIGN_KEY_CHECKS = 0; DROP TABLE funcionarios');
+
+        [$codigo, $saida] = $this->executar("/projeto/depois/comandos/$comando", "Rui Teste\nrui\nsenha-do-rui\nsenha-do-rui\n");
+
+        self::assertSame(1, $codigo);
+        self::assertStringContainsString('Rode antes: docker compose run --rm migracao', $saida);
+        self::assertStringNotContainsString('PDOException', $saida);
+    }
+
     private function gerarCodigo(): string
     {
         [$codigo, $saida] = $this->executar('/projeto/depois/comandos/gerar-codigo.php marina');

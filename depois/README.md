@@ -25,7 +25,7 @@ Começou como uma cópia do `antes/`, para o histórico mostrar cada correção.
 - **Clientes:** nomes com apóstrofo, como D'Ávila, agora são salvos e encontrados. O sistema confere o e-mail e o tamanho dos campos e explica o que corrigir.
 - **Status:** não é possível pular etapas. Dá para voltar uma, porque erros de clique acontecem no balcão, e tudo fica no histórico com data e funcionário.
 - **Depois de salvar:** o sistema abre o cliente ou a ordem, em vez da lista, e avisa o que foi feito.
-- **Ordens:** A data de entrada não pode ser no futuro.
+- **Ordens:** a data de entrada não pode ser no futuro.
 - **Visual:** as telas foram refeitas para funcionar também no celular e pelo teclado. O `antes/` ficou como estava, para comparação.
 - **Sair:** virou um botão com proteção CSRF, para outro site não encerrar a sessão.
 - **Erros:** o detalhe técnico vai para o registro do servidor e não aparece mais na tela.
